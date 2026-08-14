@@ -31,7 +31,7 @@ export default function EmpresasPage() {
             src={heroSrc}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--negro)] via-[var(--negro)]/55 to-[var(--negro)]/20" />
-          <div className="sf-wrap relative z-10 flex min-h-[80dvh] flex-col justify-end pb-16 pt-28">
+          <div className="sf-hero-in sf-wrap relative z-10 flex min-h-[80dvh] flex-col justify-end pb-16 pt-28">
             <p className="sf-eyebrow text-[var(--terracota)]">{empresas.hero.eyebrow}</p>
             <div aria-hidden className="sf-rule-dorado mt-5" />
             <h1 className="sf-display mt-5 max-w-3xl text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.08] text-[var(--crema)]">
@@ -101,12 +101,12 @@ export default function EmpresasPage() {
       </main>
 
       <ContactSection
-        body="Cuéntame qué hace tu empresa y qué sientes que no se está viendo. Reviso tu caso y te respondo yo, en persona."
-        ctaLabel={empresas.cta}
+        body="Dime qué hace tu marca y qué sientes que no se está viendo. Reviso tu caso con calma y te digo con honestidad qué haría; si encaja, reservamos una primera sesión. No busco venderte: busco que tus imágenes por fin te representen. Te respondo yo, en persona."
+        ctaLabel="Reservemos una llamada"
         eyebrow="Hablemos"
-        title="Revisemos qué no está comunicando tu marca."
+        title="Cuéntame de tu empresa. Me interesa, en serio."
         topicPlaceholder="¿Qué necesita mostrar tu marca?"
-        waMessage="Hola, quiero hablar sobre las imágenes de mi empresa con Spiral Focus. Te cuento:"
+        waMessage="Hola, me gustaría platicar sobre las imágenes de mi empresa. Te cuento qué hacemos y qué siento que no se está viendo:"
       />
 
       <SiteFooter />

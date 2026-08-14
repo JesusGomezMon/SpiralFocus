@@ -5,15 +5,23 @@ import { ContactSection, Faq, ProcessSteps } from "@/components/blocks";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site-shell";
 import {
   caseStudies,
+  comparison,
+  ctaBand,
+  diagnosis,
+  faqExtra,
   faqInicio,
   gallery,
   heroImage,
+  heroMeta,
   inicio,
   INSTAGRAM,
+  notForYou,
   phrases,
   photographer,
+  principles,
   proceso,
   testimonials,
+  waLink,
   type GalleryPhoto,
 } from "@/lib/brand";
 import { metaFor } from "@/lib/image-meta";
@@ -100,11 +108,11 @@ export default function HomePage() {
       <SiteHeader />
 
       <main>
-        {/* 1 · Hero con la idea central */}
+        {/* 1 · Hero con la idea central + strip de datos */}
         <section className="relative min-h-[100dvh] overflow-hidden">
           <Image alt="" className="sf-photo sf-hero-image object-cover" fill priority quality={90} sizes="100vw" src={heroImage} />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--negro)] via-[var(--negro)]/55 to-[var(--negro)]/20" />
-          <div className="sf-wrap relative z-10 flex min-h-[100dvh] flex-col justify-end pb-16 pt-28">
+          <div className="sf-hero-in sf-wrap relative z-10 flex min-h-[100dvh] flex-col justify-end pb-16 pt-28">
             <p className="sf-eyebrow text-[var(--terracota)]">{inicio.hero.eyebrow}</p>
             <div aria-hidden className="sf-rule-dorado mt-5" />
             <h1 className="sf-display mt-5 max-w-4xl text-[clamp(2.5rem,7vw,5rem)] leading-[1.05] text-[var(--crema)]">
@@ -119,15 +127,30 @@ export default function HomePage() {
                 Ver trabajo
               </a>
             </div>
+            <dl className="mt-12 flex flex-wrap gap-x-12 gap-y-5">
+              {heroMeta.map((m) => (
+                <div key={m.label}>
+                  <dt className="sf-label text-[var(--dorado)]">{m.label}</dt>
+                  <dd className="mt-1.5 text-sm text-[var(--crema)]">{m.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 
-        {/* 2 · Reconocimiento del problema */}
-        <section className="sf-section">
-          <div className="sf-wrap max-w-3xl">
-            <p className="sf-eyebrow">{inicio.problem.eyebrow}</p>
-            <h2 className="sf-display mt-5 text-4xl md:text-5xl">{inicio.problem.title}</h2>
-            <p className="mt-6 text-[var(--muted)]">{inicio.problem.body}</p>
+        {/* 2 · Diagnóstico — dolores nombrados */}
+        <section className="sf-section" id="diagnostico">
+          <div className="sf-wrap">
+            <p className="sf-eyebrow">{diagnosis.eyebrow}</p>
+            <h2 className="sf-display mt-5 max-w-2xl text-4xl md:text-5xl">{diagnosis.title}</h2>
+            <div className="mt-16 grid gap-x-14 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {diagnosis.problems.map((p) => (
+                <article key={p.title}>
+                  <h3 className="sf-display text-2xl text-[var(--terracota)]">{p.title}</h3>
+                  <p className="mt-3 text-[var(--muted)]">{p.description}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -139,7 +162,7 @@ export default function HomePage() {
             <div className="mt-12 grid gap-6 md:grid-cols-2">
               {[inicio.caminos.personas, inicio.caminos.empresas].map((path) => (
                 <Link
-                  className="group flex flex-col border border-[color-mix(in_srgb,var(--dorado)_45%,var(--negro))] bg-[color-mix(in_srgb,var(--dorado)_8%,var(--negro))] p-8 transition-colors hover:border-[var(--terracota)]"
+                  className="group flex flex-col border border-[color-mix(in_srgb,var(--dorado)_45%,var(--negro))] bg-[color-mix(in_srgb,var(--dorado)_8%,var(--negro))] p-8 transition duration-300 hover:-translate-y-1 hover:border-[var(--terracota)]"
                   href={path.href}
                   key={path.href}
                 >
@@ -153,30 +176,98 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4 · Diferencia entre tener fotografías y tener imágenes propias */}
+        {/* 4 · Esto no es para ti si... (autoexclusión) */}
         <section className="sf-section">
-          <div className="sf-wrap">
-            <p className="sf-eyebrow">{inicio.difference.eyebrow}</p>
-            <h2 className="sf-display mt-5 max-w-2xl text-4xl md:text-5xl">{inicio.difference.title}</h2>
-            <div className="mt-12 grid gap-px border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
-              {[inicio.difference.fotografias, inicio.difference.imagenes].map((col, i) => (
-                <div className={`p-8 ${i === 0 ? "bg-[var(--surface)]" : "bg-[var(--bg)]"}`} key={col.title}>
-                  <h3 className={`sf-display text-2xl ${i === 0 ? "text-[var(--muted)]" : "text-[var(--terracota)]"}`}>{col.title}</h3>
-                  <ul className="mt-6 space-y-3">
-                    {col.items.map((item) => (
-                      <li className="flex gap-3 text-[var(--text)]" key={item}>
-                        <span aria-hidden className="mt-1 text-[var(--dorado)]">·</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+          <div className="sf-wrap grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="sf-eyebrow">{notForYou.eyebrow}</p>
+              <h2 className="sf-display mt-5 text-4xl md:text-5xl">{notForYou.title}</h2>
+              <p className="mt-6 text-[var(--muted)]">{notForYou.subtitle}</p>
+            </div>
+            <ul className="space-y-4 lg:col-span-7">
+              {notForYou.items.map((item) => (
+                <li className="flex gap-4 border-b border-[var(--line)] pb-4 text-[var(--text)]" key={item}>
+                  <span aria-hidden className="mt-1 text-[var(--dorado)]">·</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* 5 · Por qué trabajo así + principios */}
+        <section className="sf-section sf-section-dark">
+          <div className="sf-wrap grid gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="sf-eyebrow">{photographer.eyebrow}</p>
+              <h2 className="sf-display mt-5 text-4xl text-[var(--crema)] md:text-5xl">{photographer.title}</h2>
+              <div className="mt-6 space-y-5 text-[var(--arena)]">
+                {photographer.body.map((p) => (
+                  <p key={p}>{p}</p>
+                ))}
+              </div>
+            </div>
+            <div className="lg:col-span-7">
+              {principles.map((pr) => (
+                <div className="grid gap-4 border-t border-[#3a342f] py-6 md:grid-cols-[4rem_1fr]" key={pr.num}>
+                  <p className="sf-display text-2xl italic text-[var(--terracota)]">{pr.num}</p>
+                  <p className="text-[var(--crema)]">{pr.text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Portafolio visual (trabajo real) — galería masonry, orientación intacta */}
+        {/* 6 · Tabla comparativa */}
+        <section className="sf-section">
+          <div className="sf-wrap">
+            <p className="sf-eyebrow">{comparison.eyebrow}</p>
+            <h2 className="sf-display mt-5 max-w-2xl text-4xl md:text-5xl">{comparison.title}</h2>
+            <div className="mt-14 border-t border-[color-mix(in_srgb,var(--dorado)_28%,transparent)]">
+              <div className="hidden py-5 sm:grid sm:grid-cols-[minmax(0,10rem)_1fr_1fr] sm:gap-10">
+                <div />
+                <p className="sf-label text-[var(--muted)]">{comparison.colA}</p>
+                <p className="sf-label text-[var(--terracota)]">{comparison.colB}</p>
+              </div>
+              {comparison.rows.map((row) => (
+                <div
+                  className="grid gap-2 border-t border-[color-mix(in_srgb,var(--dorado)_16%,transparent)] py-7 sm:grid-cols-[minmax(0,10rem)_1fr_1fr] sm:gap-10"
+                  key={row.category}
+                >
+                  <p className="sf-label text-[var(--text)]">{row.category}</p>
+                  <p className="text-[var(--muted)]">
+                    <span className="sf-label mb-1 block text-[var(--muted)] sm:hidden">{comparison.colA}</span>
+                    {row.volumen}
+                  </p>
+                  <p className="text-[var(--text)]">
+                    <span className="sf-label mb-1 block text-[var(--terracota)] sm:hidden">{comparison.colB}</span>
+                    {row.spiral}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7 · Banda de CTA */}
+        <section className="sf-section bg-[var(--surface)]">
+          <div className="sf-wrap max-w-3xl text-center" data-reveal>
+            <div aria-hidden className="sf-rule-dorado mx-auto" />
+            <h2 className="sf-display mt-7 text-3xl leading-snug md:text-[2.75rem]">{ctaBand.title}</h2>
+            <p className="mx-auto mt-6 max-w-2xl text-[var(--muted)]">{ctaBand.text}</p>
+            <a
+              className="sf-cta mt-10"
+              href={waLink("Hola, quiero empezar una conversación con Spiral Focus.")}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {ctaBand.button}
+            </a>
+            <p className="mt-4 text-xs tracking-wide text-[var(--muted)]">{ctaBand.note}</p>
+          </div>
+        </section>
+
+        {/* Portafolio visual (trabajo real) — COLLAGE INTACTO */}
         <section className="sf-section sf-section-dark" id="trabajo">
           <div className="sf-wrap mb-10">
             <p className="sf-eyebrow">Trabajo</p>
@@ -200,8 +291,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 5 · Proceso general */}
-        <section className="sf-section sf-section-dark">
+        {/* 8 · Proceso general */}
+        <section className="sf-section sf-section-dark" id="proceso">
           <div className="sf-wrap">
             <p className="sf-eyebrow">{inicio.proceso.eyebrow}</p>
             <h2 className="sf-display mt-5 text-4xl">{inicio.proceso.title}</h2>
@@ -210,9 +301,9 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 6 · Espacio para casos/historias */}
+        {/* 9 · Casos */}
         {/* PENDIENTE: casos/historias reales de clientes (con nombre y contexto). No fabricar. */}
-        <section className="sf-section">
+        <section className="sf-section" id="casos">
           <div className="sf-wrap max-w-3xl">
             <p className="sf-eyebrow">Casos</p>
             <h2 className="sf-display mt-5 text-4xl">Historias de clientes.</h2>
@@ -233,7 +324,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 7 · Espacio para testimonios */}
+        {/* 10 · Testimonios */}
         {/* PENDIENTE: testimonios reales con arco (miedo antes → qué pasó → qué se reconoció al final). No fabricar. */}
         <section className="sf-section sf-section-dark">
           <div className="sf-wrap max-w-3xl">
@@ -256,39 +347,35 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 8 · Presentación del fotógrafo (sin formato "quién dirige") */}
-        <section className="sf-section">
-          <div className="sf-wrap max-w-3xl">
-            <p className="sf-eyebrow">{photographer.eyebrow}</p>
-            <h2 className="sf-display mt-5 text-4xl md:text-5xl">{photographer.title}</h2>
-            <div className="mt-6 space-y-6 text-[var(--muted)]">
-              {photographer.body.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 9 · Preguntas frecuentes */}
-        <section className="sf-section">
+        {/* 11 · Preguntas frecuentes */}
+        <section className="sf-section" id="faq">
           <div className="sf-wrap grid gap-16 lg:grid-cols-2">
             <div>
               <p className="sf-eyebrow">Preguntas</p>
               <h2 className="sf-display mt-5 text-4xl">Antes de escribir.</h2>
+              <p className="mt-6 text-[var(--muted)]">{faqExtra.stillAsking}</p>
+              <a
+                className="sf-cta mt-4"
+                href={waLink("Hola, tengo una duda para Spiral Focus:")}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {faqExtra.stillAskingCta}
+              </a>
             </div>
             <Faq items={faqInicio} />
           </div>
         </section>
       </main>
 
-      {/* 10 · Llamado a conversación */}
+      {/* 12 · Llamado a conversación */}
       <ContactSection
         body={inicio.contacto.body}
-        ctaLabel="Escríbeme por WhatsApp"
+        ctaLabel="Reservemos una primera charla"
         eyebrow={inicio.contacto.eyebrow}
         title={inicio.contacto.title}
         topicPlaceholder="¿Qué quieres conservar o mostrar?"
-        waMessage="Hola, quiero hablar sobre imágenes con Spiral Focus."
+        waMessage="Hola, me gustaría platicar contigo sobre unas imágenes. Te cuento lo que traigo en mente:"
       />
 
       <SiteFooter />

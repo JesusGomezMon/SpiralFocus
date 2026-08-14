@@ -76,7 +76,10 @@ export function SiteFooter() {
             {EMAIL}
           </a>
         </div>
-        <p className="sf-label mt-12 text-[var(--arena)]">© 2026 Spiral Focus</p>
+        <p className="sf-quote mx-auto mt-12 max-w-xl text-[var(--arena)]">
+          &ldquo;¿Esta imagen representa algo verdadero, o solo se ve bonita?&rdquo; Si es lo segundo, no se entrega.
+        </p>
+        <p className="sf-label mt-10 text-[var(--arena)]">© 2026 Spiral Focus</p>
       </div>
     </footer>
   );

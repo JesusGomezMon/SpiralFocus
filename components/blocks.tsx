@@ -28,9 +28,9 @@ export function ProcessSteps({ steps }: { steps: readonly { n: string; title: st
 /** Preguntas frecuentes. */
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   return (
-    <div className="sf-faq divide-y divide-[var(--line)] border border-[var(--line)]">
+    <div className="sf-faq divide-y divide-[color-mix(in_srgb,var(--dorado)_22%,transparent)] border-t border-[color-mix(in_srgb,var(--dorado)_22%,transparent)]">
       {items.map((c) => (
-        <details className="group p-5" key={c.q}>
+        <details className="group py-5" key={c.q}>
           <summary className="cursor-pointer">{c.q}</summary>
           <p className="mt-3">{c.a}</p>
         </details>
