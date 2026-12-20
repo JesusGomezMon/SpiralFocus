@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Jost } from "next/font/google";
+import RevealController from "@/components/reveal-controller";
 import "./globals.css";
 
 const display = Cormorant_Garamond({
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html className={`${display.variable} ${body.variable}`} lang="es" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        {children}
+        <RevealController />
+      </body>
     </html>
   );
 }

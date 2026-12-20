@@ -16,8 +16,8 @@ export const tagline = "Imágenes que realmente son tuyas.";
 /** Frase central de la marca. */
 export const central = "No necesitas más fotografías. Necesitas imágenes que realmente sean tuyas.";
 
-/** Microcopy junto a los CTA — humano, sin urgencia artificial. */
-export const ctaMicro = "Respuesta personal en menos de 24 h. Sin compromiso.";
+/** Microcopy junto a los CTA — humano, cálido, sin urgencia artificial. */
+export const ctaMicro = "Te respondo yo, en persona, en menos de 24 h. Con calma y sin compromiso.";
 
 /* ---------- INICIO (hub) ---------- */
 
@@ -26,7 +26,7 @@ export const inicio = {
     eyebrow: "Fotografía y producción audiovisual · Cancún y Riviera Maya",
     titleLead: "No necesitas más fotografías.",
     titleEm: "Necesitas imágenes que realmente sean tuyas.",
-    sub: "Trabajo con personas y con empresas para producir imágenes en las que se reconozcan: no un banco de archivos, sino fotografías que muestran algo verdadero sobre quién eres o lo que haces.",
+    sub: "Trabajo con personas y con empresas para producir imágenes en las que se reconozcan. Antes de la cámara me interesa entenderte: no un banco de archivos, sino fotografías que muestran algo verdadero sobre quién eres o lo que haces.",
     cta: "¿Qué te trajo hasta aquí?",
   },
   problem: {
@@ -81,10 +81,82 @@ export const inicio = {
   },
   contacto: {
     eyebrow: "Hablemos",
-    title: "Cuéntame qué quieres conservar o mostrar.",
-    body: "Un mensaje basta para empezar. Te respondo yo, en persona, en menos de 24 horas. Sin compromiso y sin discurso de venta.",
+    title: "Cuéntame lo tuyo. Lo demás lo vemos juntos.",
+    body: "Me interesa de verdad lo que traes, no cerrar una venta rápida. Es una charla honesta por WhatsApp: me dices qué quieres conservar o mostrar, y si encaja, apartamos tu fecha con calma. Te respondo yo, en persona, en menos de 24 horas.",
   },
 };
+
+/** Strip de datos rápidos bajo el hero. */
+export const heroMeta = [
+  { label: "Enfoque", value: "Dirección antes que disparo" },
+  { label: "Cobertura", value: "Cancún · Riviera Maya" },
+  { label: "Para", value: "Personas y empresas" },
+] as const;
+
+/** Diagnóstico — dolores nombrados con precisión (no genéricos). */
+export const diagnosis = {
+  eyebrow: "Lo que veo todo el tiempo",
+  title: "El problema casi nunca es la cámara.",
+  problems: [
+    { title: "Tienes miles de fotos y ninguna que te represente.", description: "El teléfono está lleno, pero cuando buscas una que muestre de verdad cómo eras, no aparece." },
+    { title: "Contrataste al más barato y te dieron cantidad.", description: "Quinientas fotos correctas, casi iguales, ninguna que sientas tuya. Las abriste una vez." },
+    { title: "Te congelas frente a la cámara.", description: "No porque no sepas posar, sino porque nadie te dice qué hacer. Sin dirección, cualquiera se ve tieso." },
+    { title: "Las fotos de tu empresa parecen de banco de imágenes.", description: "Podrían ser de cualquier competidor. El cliente lo nota, aunque no sepa nombrarlo." },
+    { title: "Las fotos de tu evento siguen sin abrirse.", description: "Están guardadas en una carpeta. Nadie las dirigió; solo se capturaron." },
+    { title: "Pagaste por una sesión y recibiste un volcado de archivos.", description: "Cientos de imágenes para que tú elijas, sin criterio ni selección. El trabajo quedó a medias." },
+  ],
+} as const;
+
+/** Autoexclusión honesta. */
+export const notForYou = {
+  eyebrow: "Seamos honestos",
+  title: "Esto no es para ti si...",
+  subtitle: "Si algo de esta lista te describe, hay estudios que te van a servir mejor y más barato. Prefiero decirlo antes que cobrarte por algo que no necesitas.",
+  items: [
+    "Buscas la mayor cantidad de fotos al menor precio.",
+    "Quieres cientos de imágenes el mismo día.",
+    "Te da igual un filtro genérico que una dirección pensada para ti.",
+    "No te interesa que te conozca antes de fotografiarte.",
+    "Un momento cualquiera te da lo mismo que uno dirigido.",
+  ],
+} as const;
+
+/** Principios numerados (cómo trabajo). */
+export const principles = [
+  { num: "01", text: "Conversación antes que cámara. Entiendo qué quieres conservar o mostrar antes de disparar." },
+  { num: "02", text: "Dirección, no poses. Te doy indicaciones simples; no tienes que actuar ni saber posar." },
+  { num: "03", text: "Pocas imágenes elegidas, no un volcado. Te entrego lo que representa, no todo el rollo." },
+  { num: "04", text: "Atención, no producción en serie. Tomo pocos proyectos a la vez para que cada uno salga bien." },
+] as const;
+
+/** Tabla comparativa: fotografía de volumen contra imágenes propias. */
+export const comparison = {
+  eyebrow: "La diferencia",
+  title: "Fotografía de volumen contra imágenes que son tuyas.",
+  colA: "Fotografía de volumen",
+  colB: "Imágenes que son tuyas",
+  rows: [
+    { category: "Antes de disparar", volumen: "Nadie pregunta nada; se dispara y ya.", spiral: "Conversamos qué quieres conservar o mostrar." },
+    { category: "Durante la sesión", volumen: "Poses rígidas o ninguna dirección.", spiral: "Indicaciones simples y revisión en vivo." },
+    { category: "Cantidad", volumen: "Cientos de fotos para que tú decidas.", spiral: "Pocas, elegidas por lo que dicen de ti." },
+    { category: "El resultado", volumen: "Correctas, pero podrían ser de cualquiera.", spiral: "Te reconoces en ellas sin tener que explicarlas." },
+    { category: "Después", volumen: "Un volcado de archivos y adiós.", spiral: "Entrega curada y acompañamiento." },
+  ],
+} as const;
+
+/** Banda de CTA a media página (sin urgencia falsa). */
+export const ctaBand = {
+  title: "Antes de hablar de fechas, quiero conocer lo tuyo.",
+  text: "Escríbeme y platicamos con calma: qué quieres conservar o mostrar, qué te preocupa, qué imaginas. Si encajamos, reservamos tu sesión sin prisa. Y si no, te lo digo con honestidad y te oriento igual.",
+  button: "Cuéntame lo tuyo",
+  note: "Sin costo, sin compromiso, sin discurso de venta.",
+} as const;
+
+/** Cierre del FAQ. */
+export const faqExtra = {
+  stillAsking: "¿Tu duda no está aquí?",
+  stillAskingCta: "Pregúntame directo por WhatsApp",
+} as const;
 
 /** Proceso general — concreto, reutilizado en inicio y personas. */
 export const proceso = [
@@ -148,7 +220,7 @@ export const empresas = {
   hero: {
     eyebrow: "Para tu empresa",
     title: "Tu empresa hace buen trabajo. Tus imágenes no lo demuestran.",
-    sub: "Cuando lo que muestras podría ser de cualquiera, el cliente duda, aunque no sepa por qué. Aquí las imágenes tienen que demostrar que tu trabajo existe y que es tuyo.",
+    sub: "Cuando lo que muestras podría ser de cualquiera, el cliente duda, aunque no sepa por qué. Antes de resolverlo con la cámara, me interesa entender lo que haces: tus imágenes tienen que demostrar que tu trabajo existe y que es tuyo.",
     cta: "Revisemos qué no está comunicando tu marca",
   },
   problem: {
@@ -159,7 +231,7 @@ export const empresas = {
   proposal: {
     eyebrow: "La propuesta",
     statement: "Convertimos el trabajo real de tu empresa en imágenes que tus clientes puedan reconocer y creer.",
-    detail: "Tu equipo real, tu producto real, tu forma de trabajar real, fotografiados para que se vea que existen, que son tuyos y que nadie más los tiene.",
+    detail: "Tu equipo real, tu producto real, tu forma de trabajar real, fotografiados para que se vea que existen, que son tuyos y que nadie más los tiene. Me tomo el tiempo de conocer tu negocio antes de proponerte nada.",
   },
   iaVsReal: {
     eyebrow: "IA vs. fotografía real",

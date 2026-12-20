@@ -31,7 +31,7 @@ export default function PersonasPage() {
             src={heroSrc}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--negro)] via-[var(--negro)]/55 to-[var(--negro)]/20" />
-          <div className="sf-wrap relative z-10 flex min-h-[80dvh] flex-col justify-end pb-16 pt-28">
+          <div className="sf-hero-in sf-wrap relative z-10 flex min-h-[80dvh] flex-col justify-end pb-16 pt-28">
             <p className="sf-eyebrow text-[var(--terracota)]">{personas.hero.eyebrow}</p>
             <div aria-hidden className="sf-rule-dorado mt-5" />
             <h1 className="sf-display mt-5 max-w-3xl text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.08] text-[var(--crema)]">
@@ -48,9 +48,9 @@ export default function PersonasPage() {
         <section className="sf-section">
           <div className="sf-wrap">
             <h2 className="sf-display max-w-2xl text-4xl md:text-5xl">{personas.fearsTitle}</h2>
-            <div className="mt-12 grid gap-px border border-[var(--line)] bg-[var(--line)] md:grid-cols-2">
+            <div className="mt-16 grid gap-x-14 gap-y-14 md:grid-cols-2">
               {personas.fears.map((f) => (
-                <div className="bg-[var(--bg)] p-8" key={f.fear}>
+                <div key={f.fear}>
                   <p className="sf-quote text-[var(--accent)]">{f.fear}</p>
                   <p className="mt-4 text-[var(--muted)]">{f.answer}</p>
                 </div>
@@ -81,12 +81,12 @@ export default function PersonasPage() {
       </main>
 
       <ContactSection
-        body="Cuéntame qué etapa quieres conservar y de quién. Te respondo yo, en persona, en menos de 24 horas."
-        ctaLabel={personas.cta}
+        body="Cuéntame qué etapa quieres conservar y de quién. Me importa de verdad lo tuyo, no cerrar rápido: primero platicamos, y cuando te sientas cómodo, apartamos tu fecha sin prisa. Te respondo yo, en persona, en menos de 24 horas."
+        ctaLabel="Apartemos tu sesión"
         eyebrow="Hablemos"
-        title="Cuéntame qué quieres conservar."
+        title="Reservemos tu sesión, sin prisa."
         topicPlaceholder="¿Qué etapa quieres conservar?"
-        waMessage="Hola, quiero conservar una etapa con Spiral Focus. Te cuento:"
+        waMessage="Hola, me gustaría conservar una etapa importante. Te cuento de quién y de qué se trata:"
       />
 
       <SiteFooter />

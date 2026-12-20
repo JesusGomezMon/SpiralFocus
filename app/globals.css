@@ -57,7 +57,7 @@ h3,
 }
 
 .sf-section {
-  padding: clamp(4rem, 10vw, 7rem) 0;
+  padding: clamp(5.5rem, 12vw, 9rem) 0;
 }
 
 .sf-rule-dorado {
@@ -102,6 +102,11 @@ h3,
   display: block;
   width: 100%;
   height: auto;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sf-gallery-photo:hover .sf-gallery-img {
+  transform: scale(1.05);
 }
 
 .sf-gallery-quote {
@@ -115,29 +120,19 @@ h3,
 }
 
 .sf-eyebrow {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.34em;
   text-transform: uppercase;
-  color: var(--terracota);
+  color: var(--dorado);
 }
 
 .sf-eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 2rem;
-  height: 1px;
-  margin-right: 0.875rem;
-  vertical-align: middle;
-  background: var(--terracota);
+  content: none;
 }
 
 .sf-section-dark .sf-eyebrow {
-  color: var(--terracota);
-}
-
-.sf-section-dark .sf-eyebrow::before {
-  background: var(--terracota);
+  color: var(--dorado);
 }
 
 .sf-label {
@@ -160,11 +155,13 @@ h3,
   letter-spacing: 0.14em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: opacity 0.3s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.3s ease;
 }
 
 .sf-cta:hover {
-  opacity: 0.9;
+  opacity: 0.95;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--terracota) 32%, transparent);
 }
 
 .sf-cta-ghost {
@@ -211,6 +208,86 @@ h3,
 .sf-fab svg {
   width: 1.75rem;
   height: 1.75rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============ Animaciones — página viva ============ */
+
+/* Reveal al hacer scroll (la clase la agrega reveal-controller.tsx; sin JS, todo se ve normal) */
+.sf-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.sf-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cada foto del collage entra individualmente (estructura intacta, solo animación) */
+.sf-masonry-item.sf-reveal {
+  transform: translateY(18px) scale(0.985);
+}
+
+.sf-masonry-item.sf-reveal.is-visible {
+  transform: none;
+}
+
+/* Entrada escalonada del hero */
+.sf-hero-in > * {
+  animation: sfHeroIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sf-hero-in > *:nth-child(1) { animation-delay: 0.05s; }
+.sf-hero-in > *:nth-child(2) { animation-delay: 0.12s; }
+.sf-hero-in > *:nth-child(3) { animation-delay: 0.2s; }
+.sf-hero-in > *:nth-child(4) { animation-delay: 0.3s; }
+.sf-hero-in > *:nth-child(5) { animation-delay: 0.42s; }
+.sf-hero-in > *:nth-child(6) { animation-delay: 0.54s; }
+
+@keyframes sfHeroIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* La línea dorada crece al aparecer */
+@keyframes sfRuleGrow {
+  from { width: 0; }
+  to { width: 3rem; }
+}
+
+.sf-hero-in .sf-rule-dorado,
+.is-visible .sf-rule-dorado {
+  animation: sfRuleGrow 0.9s ease 0.2s both;
+}
+
+/* Pulso del botón de WhatsApp */
+.sf-fab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5);
+  animation: sfFabPulse 2.4s ease-out infinite;
+}
+
+@keyframes sfFabPulse {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
+  70% { box-shadow: 0 0 0 16px rgba(37, 211, 102, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-reveal,
+  .sf-masonry-item.sf-reveal { opacity: 1 !important; transform: none !important; transition: none; }
+  .sf-hero-in > *,
+  .sf-hero-in .sf-rule-dorado,
+  .is-visible .sf-rule-dorado { animation: none; }
+  .sf-fab::after { animation: none; }
+  .sf-cta:hover { transform: none; box-shadow: none; }
+  .sf-gallery-photo:hover .sf-gallery-img { transform: none; }
 }
 
 .sf-gallery-accent {
