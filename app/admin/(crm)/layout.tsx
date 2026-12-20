@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { signOutAction } from "@/lib/crm/actions";
-import { requireAdmin } from "@/lib/crm/session";
+import { requireUser } from "@/lib/crm/session";
 
 const nav = [
-  { href: "/admin", label: "Panel" },
-  { href: "/admin/leads", label: "Leads" },
-  { href: "/admin/gastos", label: "Gastos" },
-  { href: "/admin/integraciones", label: "Integraciones" },
+  { href: "/admin", label: "Panel", adminOnly: false },
+  { href: "/admin/leads", label: "Leads", adminOnly: false },
+  { href: "/admin/proyectos", label: "Proyectos", adminOnly: false },
+  { href: "/admin/gastos", label: "Gastos", adminOnly: true },
+  { href: "/admin/reporte", label: "Reporte", adminOnly: true },
+  { href: "/admin/integraciones", label: "Integraciones", adminOnly: true },
 ];
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {
-  const email = await requireAdmin();
+  const { email, role } = await requireUser();
   return (
     <>
       <header className="border-b border-stone-200 bg-[var(--negro)] text-[var(--crema)]">
@@ -19,7 +21,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
             Spiral Focus <span className="text-[var(--dorado)]">CRM</span>
           </Link>
           <nav className="flex gap-4 text-sm">
-            {nav.map((n) => (
+            {nav.filter((n) => role === "admin" || !n.adminOnly).map((n) => (
               <Link key={n.href} href={n.href} className="hover:text-[var(--dorado)]">
                 {n.label}
               </Link>
@@ -32,7 +34,10 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
             + Nuevo lead
           </Link>
           <form action={signOutAction} className="flex items-center gap-2 text-xs text-stone-400">
-            <span className="hidden sm:inline">{email}</span>
+            <span className="hidden sm:inline">
+              {email}
+              {role === "staff" ? " · colaborador" : ""}
+            </span>
             <button className="underline hover:text-[var(--crema)]">Salir</button>
           </form>
         </div>

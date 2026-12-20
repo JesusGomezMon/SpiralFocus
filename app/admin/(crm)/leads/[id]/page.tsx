@@ -6,8 +6,11 @@ import { LEAD_STATUSES, PAYMENT_METHODS, PAYMENT_TYPES } from "@/lib/db/schema";
 import { addPayment, changeLeadStatus, createQuote, logLeadActivity, setQuoteStatus, verifyPayment } from "@/lib/crm/actions";
 import { formatDate, formatDateTime } from "@/lib/crm/dates";
 import { SECTOR_LABEL, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/crm/labels";
+import { balanceDue } from "@/lib/crm/finance";
 import { formatMXN } from "@/lib/crm/money";
-import { requireAdmin } from "@/lib/crm/session";
+import { createProjectFromQuote } from "@/lib/crm/project-actions";
+import { requireUser } from "@/lib/crm/session";
+import { IdeasCard } from "../../../_components/ideas-card";
 import { Badge, Card, Field, Notice, buttonClass, ghostButtonClass, inputClass } from "../../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -29,22 +32,25 @@ export default async function LeadPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ error?: string; aviso?: string }>;
 }) {
-  await requireAdmin();
+  const { role } = await requireUser();
+  const isAdmin = role === "admin";
   const { id } = await params;
   const { error, aviso } = await searchParams;
-  const { leads, leadEvents, quotes, payments, packages } = schema;
+  const { leads, leadEvents, quotes, payments, packages, projects } = schema;
 
   const [lead] = await db.select().from(leads).where(eq(leads.id, id));
   if (!lead) notFound();
 
-  const [events, leadQuotes, leadPayments, pkgs] = await Promise.all([
+  const [events, leadQuotes, leadPayments, pkgs, leadProjects] = await Promise.all([
     db.select().from(leadEvents).where(eq(leadEvents.leadId, id)).orderBy(desc(leadEvents.createdAt), desc(leadEvents.id)),
     db.select().from(quotes).where(eq(quotes.leadId, id)).orderBy(desc(quotes.createdAt)),
     db.select().from(payments).where(eq(payments.leadId, id)).orderBy(asc(payments.createdAt)),
     db.select().from(packages).where(eq(packages.active, true)).orderBy(asc(packages.sortOrder)),
+    db.select().from(projects).where(eq(projects.leadId, id)).orderBy(desc(projects.createdAt)),
   ]);
 
-  const avisoText = aviso === "duplicado" ? "Ya existía un lead con ese teléfono; te traje a su ficha en lugar de crear otro." : undefined;
+  const avisoText = aviso === "duplicado" ? "Ya existía un lead con ese teléfono; te traje a su ficha en lugar de crear otro." : aviso;
+  const projectByQuote = new Map(leadProjects.map((p) => [p.quoteId, p]));
 
   return (
     <div className="space-y-6">
@@ -59,6 +65,9 @@ export default async function LeadPage({
           <Badge tone={STATUS_TONE[lead.status]}>{STATUS_LABEL[lead.status]}</Badge>
           <Badge>Prioridad {lead.priority}</Badge>
           {lead.doNotContact && <Badge tone="bg-red-200 text-red-950">No contactar</Badge>}
+          <Link href={`/admin/leads/${lead.id}/editar`} className={ghostButtonClass}>
+            Editar datos
+          </Link>
         </div>
       </div>
 
@@ -127,7 +136,7 @@ export default async function LeadPage({
           </Card>
 
           <Card title="Cambiar estado">
-            <form action={changeLeadStatus} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+            <form key={lead.status} action={changeLeadStatus} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
               <input type="hidden" name="leadId" value={lead.id} />
               <Field label="Nuevo estado">
                 <select name="status" defaultValue={lead.status} className={inputClass}>
@@ -146,6 +155,25 @@ export default async function LeadPage({
             <p className="mt-2 text-xs text-stone-500">Reservado requiere un anticipo verificado. Perdido requiere motivo.</p>
           </Card>
 
+          {leadProjects.length > 0 && (
+            <Card title="Proyectos">
+              <ul className="divide-y divide-stone-100 text-sm">
+                {leadProjects.map((p) => (
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <Link href={`/admin/proyectos/${p.id}`} className="font-medium underline">
+                      {p.id}
+                    </Link>
+                    <span className="text-stone-600">
+                      {p.status.replace("_", " ")} · sesión {formatDate(p.sessionDate)}
+                      {p.nextRenewal ? ` · renueva ${formatDate(p.nextRenewal)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {isAdmin && (
           <Card title="Cotizaciones y pagos" id="cotizaciones">
             <form action={createQuote} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-4 sm:items-end">
               <input type="hidden" name="leadId" value={lead.id} />
@@ -180,6 +208,9 @@ export default async function LeadPage({
               {leadQuotes.map((q) => {
                 const qPayments = leadPayments.filter((p) => p.quoteId === q.id);
                 const paid = qPayments.filter((p) => p.verified).reduce((a, p) => a + p.amountCents, 0);
+                const due = balanceDue(q.totalCents, paid);
+                const hasDeposit = qPayments.some((p) => p.type === "anticipo" && p.verified);
+                const project = projectByQuote.get(q.id);
                 return (
                   <div key={q.id} className="rounded-md border border-stone-200 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -201,7 +232,7 @@ export default async function LeadPage({
                     </div>
                     <p className="mt-2 text-sm">
                       Total <strong>{formatMXN(q.totalCents)}</strong> · Anticipo {formatMXN(q.depositCents)} · Cobrado y verificado{" "}
-                      {formatMXN(paid)} · Saldo {formatMXN(q.totalCents - paid)}
+                      {formatMXN(paid)} · Saldo {formatMXN(due)}
                     </p>
                     <p className="text-xs text-stone-500">Vigente hasta {formatDate(q.validUntil)}</p>
 
@@ -226,15 +257,39 @@ export default async function LeadPage({
                       </ul>
                     )}
 
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {project ? (
+                        <Link href={`/admin/proyectos/${project.id}`} className={ghostButtonClass}>
+                          Ver proyecto {project.id}
+                        </Link>
+                      ) : (
+                        (q.status === "aceptada" || hasDeposit) && (
+                          <form action={createProjectFromQuote}>
+                            <input type="hidden" name="quoteId" value={q.id} />
+                            <button className={ghostButtonClass}>Crear proyecto</button>
+                          </form>
+                        )
+                      )}
+                      {hasDeposit && due > 0 && (
+                        <form action={addPayment}>
+                          <input type="hidden" name="quoteId" value={q.id} />
+                          <input type="hidden" name="type" value="saldo" />
+                          <input type="hidden" name="method" value="transferencia" />
+                          <input type="hidden" name="amount" value={String(due / 100)} />
+                          <button className={ghostButtonClass}>Registrar saldo {formatMXN(due)} (transferencia)</button>
+                        </form>
+                      )}
+                    </div>
+
                     {["aprobada", "enviada", "aceptada"].includes(q.status) && (
-                      <form action={addPayment} className="mt-3 grid gap-2 sm:grid-cols-5 sm:items-end">
+                      <form key={`${q.id}-${qPayments.length}-${paid}`} action={addPayment} className="mt-3 grid gap-2 sm:grid-cols-5 sm:items-end">
                         <input type="hidden" name="quoteId" value={q.id} />
-                        <select name="type" aria-label="Tipo" className={inputClass}>
+                        <select name="type" aria-label="Tipo" defaultValue={hasDeposit ? "saldo" : "anticipo"} className={inputClass}>
                           {PAYMENT_TYPES.map((t) => (
                             <option key={t}>{t}</option>
                           ))}
                         </select>
-                        <input name="amount" inputMode="decimal" aria-label="Monto" placeholder={String(q.depositCents / 100)} className={inputClass} />
+                        <input name="amount" inputMode="decimal" aria-label="Monto" placeholder={String((hasDeposit ? due : q.depositCents) / 100)} className={inputClass} />
                         <select name="method" aria-label="Método" className={inputClass}>
                           {PAYMENT_METHODS.map((m) => (
                             <option key={m}>{m}</option>
@@ -249,6 +304,9 @@ export default async function LeadPage({
               })}
             </div>
           </Card>
+          )}
+
+          <IdeasCard leadId={lead.id} back={`/admin/leads/${lead.id}`} />
 
           <Card title="Historial">
             <ol className="space-y-2 text-sm">

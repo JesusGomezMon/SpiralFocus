@@ -1,0 +1,49 @@
+name: Respaldo de Turso
+
+# Respaldo diario cifrado. El repositorio es público: el archivo se cifra con AES-256 antes de subirlo
+# y solo quien tenga BACKUP_PASSPHRASE puede abrirlo. Si faltan los secretos, el trabajo no corre.
+on:
+  schedule:
+    - cron: "30 8 * * *" # 3:30 Cancún
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.TURSO_DATABASE_URL }}
+      DATABASE_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Revisar secretos
+        id: cfg
+        run: |
+          if [ -n "$DATABASE_URL" ] && [ -n "$DATABASE_AUTH_TOKEN" ] && [ -n "$BACKUP_PASSPHRASE" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Faltan TURSO_DATABASE_URL, TURSO_AUTH_TOKEN o BACKUP_PASSPHRASE; no se respalda." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cfg.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.cfg.outputs.ok == 'true'
+        run: npm ci
+      - name: Exportar y cifrar
+        if: steps.cfg.outputs.ok == 'true'
+        run: |
+          npx tsx scripts/backup.ts backup.sql
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in backup.sql -out backup.sql.enc -pass env:BACKUP_PASSPHRASE
+          shred -u backup.sql
+      - uses: actions/upload-artifact@v4
+        if: steps.cfg.outputs.ok == 'true'
+        with:
+          name: turso-backup-${{ github.run_id }}
+          path: backup.sql.enc
+          retention-days: 30

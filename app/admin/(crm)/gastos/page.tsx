@@ -1,4 +1,5 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
+import Link from "next/link";
 import { db, schema } from "@/lib/db";
 import { EXPENSE_CATEGORIES } from "@/lib/db/schema";
 import { addExpense } from "@/lib/crm/actions";
@@ -12,7 +13,15 @@ export const dynamic = "force-dynamic";
 export default async function ExpensesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireAdmin();
   const { error } = await searchParams;
-  const rows = await db.select().from(schema.expenses).orderBy(desc(schema.expenses.date), desc(schema.expenses.id));
+  const [rows, projectOptions] = await Promise.all([
+    db.select().from(schema.expenses).orderBy(desc(schema.expenses.date), desc(schema.expenses.id)),
+    db
+      .select({ id: schema.projects.id, name: schema.leads.businessName, contactName: schema.leads.contactName })
+      .from(schema.projects)
+      .innerJoin(schema.leads, eq(schema.leads.id, schema.projects.leadId))
+      .orderBy(desc(schema.projects.createdAt))
+      .limit(100),
+  ]);
   const total = rows.reduce((a, r) => a + r.amountCents, 0);
 
   return (
@@ -43,6 +52,16 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <Field label="Notas">
             <input name="notes" className={inputClass} />
           </Field>
+          <Field label="Proyecto" hint="Para calcular el margen real por trabajo">
+            <select name="projectId" defaultValue="" className={inputClass}>
+              <option value="">General (sin proyecto)</option>
+              {projectOptions.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.id} · {p.name ?? p.contactName}
+                </option>
+              ))}
+            </select>
+          </Field>
           <div className="sm:col-span-3">
             <button className={buttonClass}>Guardar gasto</button>
           </div>
@@ -55,6 +74,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
               <th className="px-3 py-2">Folio</th>
               <th className="px-3 py-2">Fecha</th>
               <th className="px-3 py-2">Categoría</th>
+              <th className="px-3 py-2">Proyecto</th>
               <th className="px-3 py-2 text-right">Monto</th>
               <th className="px-3 py-2">Notas</th>
             </tr>
@@ -65,6 +85,15 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                 <td className="px-3 py-2">{r.id}</td>
                 <td className="px-3 py-2">{formatDate(r.date)}</td>
                 <td className="px-3 py-2">{r.category}</td>
+                <td className="px-3 py-2">
+                  {r.projectId ? (
+                    <Link href={`/admin/proyectos/${r.projectId}`} className="underline">
+                      {r.projectId}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className="px-3 py-2 text-right">{formatMXN(r.amountCents)}</td>
                 <td className="px-3 py-2 text-stone-600">{r.notes ?? "—"}</td>
               </tr>
@@ -72,7 +101,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           </tbody>
           <tfoot>
             <tr className="font-medium">
-              <td className="px-3 py-2" colSpan={3}>
+              <td className="px-3 py-2" colSpan={4}>
                 Total
               </td>
               <td className="px-3 py-2 text-right">{formatMXN(total)}</td>

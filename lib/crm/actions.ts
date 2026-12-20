@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -20,9 +20,12 @@ import {
 import { addDays, todayCancun } from "./dates";
 import { newLeadId, nextSequentialId } from "./ids";
 import { quoteTotals, toE164MX } from "./money";
-import { requireAdmin } from "./session";
+import { calendarConfigured } from "./calendar";
+import { canMarkWon } from "./finance";
+import { ensureProjectForLead, syncProjectCalendar, verifiedPaidFor } from "./projects";
+import { requireAdmin, requireUser } from "./session";
 
-const { leads, leadEvents, quotes, payments, packages, expenses, dailyActivity, settings, integrationErrors } = schema;
+const { leads, leadEvents, quotes, payments, packages, expenses, dailyActivity, settings, integrationErrors, projects } = schema;
 
 // ---------- utilidades ----------
 
@@ -79,7 +82,11 @@ export async function signInWithGoogle() {
 }
 
 export async function signInDev() {
-  await signIn("dev", { redirectTo: "/admin" });
+  await signIn("dev", { as: "admin", redirectTo: "/admin" });
+}
+
+export async function signInDevStaff() {
+  await signIn("dev", { as: "staff", redirectTo: "/admin" });
 }
 
 export async function signOutAction() {
@@ -107,7 +114,7 @@ const leadSchema = z.object({
   sector: z.union([z.enum(SECTORS), z.literal("").transform(() => null)]),
   city: optionalText,
   desiredDate: optionalDate,
-  estimatedBudget: pesosToCents,
+  estimatedBudget: pesosToCents.optional(),
   priority: z.enum(LEAD_PRIORITIES),
   consentStatus: z.enum(CONSENT_STATUSES),
   nextFollowupAt: optionalDate,
@@ -115,7 +122,7 @@ const leadSchema = z.object({
 });
 
 export async function createLead(formData: FormData) {
-  const actor = await requireAdmin();
+  const { email: actor } = await requireUser();
   const parsed = leadSchema.safeParse(fields(formData));
   if (!parsed.success) fail("/admin/leads/nuevo", firstIssue(parsed.error));
   const d = parsed.data;
@@ -144,10 +151,11 @@ export async function createLead(formData: FormData) {
     sector: d.sector,
     city: d.city ?? null,
     desiredDate: d.desiredDate ?? null,
-    estimatedBudgetCents: d.estimatedBudget,
+    estimatedBudgetCents: d.estimatedBudget ?? null,
     priority: d.priority,
     consentStatus: d.consentStatus,
     consentAt: d.consentStatus === "otorgado" ? now : null,
+    doNotContact: d.consentStatus === "revocado",
     nextFollowupAt: d.nextFollowupAt ?? todayCancun(),
     notes: d.notes ?? null,
     owner: actor,
@@ -155,6 +163,87 @@ export async function createLead(formData: FormData) {
   await db.insert(leadEvents).values({ leadId: id, type: "created", toStatus: "nuevo", actor });
   revalidatePath("/admin");
   redirect(`/admin/leads/${id}`);
+}
+
+const LEAD_FIELD_LABEL: Record<string, string> = {
+  contactName: "nombre",
+  businessName: "negocio",
+  phoneE164: "teléfono",
+  email: "correo",
+  instagram: "Instagram",
+  source: "origen",
+  campaign: "campaña",
+  serviceInterest: "servicio",
+  sector: "sector",
+  city: "ciudad",
+  desiredDate: "fecha deseada",
+  estimatedBudgetCents: "presupuesto",
+  priority: "prioridad",
+  consentStatus: "consentimiento",
+  nextFollowupAt: "seguimiento",
+  notes: "notas",
+};
+
+/** Edita los datos de un lead. Deja en el historial qué campos cambiaron (sin copiar los valores). */
+export async function updateLead(formData: FormData) {
+  const { email: actor } = await requireUser();
+  const leadId = String(formData.get("leadId") ?? "");
+  const back = `/admin/leads/${leadId}/editar`;
+  const parsed = leadSchema.safeParse(fields(formData));
+  if (!parsed.success) fail(back, firstIssue(parsed.error));
+  const d = parsed.data;
+
+  const [lead] = await db.select().from(leads).where(eq(leads.id, leadId));
+  if (!lead) fail("/admin/leads", "Lead no encontrado");
+
+  const phoneE164 = d.phone ? toE164MX(d.phone) : null;
+  if (d.phone && !phoneE164) fail(back, "Teléfono inválido: usa 10 dígitos de México");
+  if (!phoneE164 && !d.email && !d.instagram) fail(back, "Agrega al menos teléfono, correo o Instagram");
+  if (phoneE164) {
+    const [dup] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.phoneE164, phoneE164), ne(leads.id, leadId)));
+    if (dup) fail(back, `Ese teléfono ya pertenece al lead ${dup.id}`);
+  }
+
+  const next = {
+    contactName: d.contactName,
+    businessName: d.businessName ?? null,
+    phoneE164,
+    email: d.email,
+    instagram: d.instagram ?? null,
+    source: d.source,
+    campaign: d.campaign ?? null,
+    serviceInterest: d.serviceInterest,
+    sector: d.sector,
+    city: d.city ?? null,
+    desiredDate: d.desiredDate ?? null,
+    estimatedBudgetCents: d.estimatedBudget === undefined ? lead.estimatedBudgetCents : d.estimatedBudget,
+    priority: d.priority,
+    consentStatus: d.consentStatus,
+    nextFollowupAt: d.nextFollowupAt ?? null,
+    notes: d.notes ?? null,
+  };
+  const changed = (Object.keys(next) as (keyof typeof next)[]).filter((k) => (lead[k] ?? null) !== (next[k] ?? null));
+  if (changed.length === 0) redirect(`/admin/leads/${leadId}`);
+
+  const now = new Date();
+  await db
+    .update(leads)
+    .set({
+      ...next,
+      consentAt: next.consentStatus === "otorgado" && lead.consentStatus !== "otorgado" ? now : lead.consentAt,
+      doNotContact: next.consentStatus === "revocado" ? true : lead.doNotContact,
+      updatedAt: now,
+    })
+    .where(eq(leads.id, leadId));
+  await db.insert(leadEvents).values({
+    leadId,
+    type: "note",
+    note: `Datos editados: ${changed.map((k) => LEAD_FIELD_LABEL[k] ?? k).join(", ")}`,
+    actor,
+  });
+  revalidatePath(`/admin/leads/${leadId}`);
+  revalidatePath("/admin");
+  redirect(`/admin/leads/${leadId}`);
 }
 
 const statusSchema = z.object({
@@ -165,7 +254,7 @@ const statusSchema = z.object({
 });
 
 export async function changeLeadStatus(formData: FormData) {
-  const actor = await requireAdmin();
+  const { email: actor, role } = await requireUser();
   const parsed = statusSchema.safeParse(fields(formData));
   if (!parsed.success) fail("/admin/leads", firstIssue(parsed.error));
   const { leadId, status, lostReason, note } = parsed.data;
@@ -174,6 +263,7 @@ export async function changeLeadStatus(formData: FormData) {
   const [lead] = await db.select().from(leads).where(eq(leads.id, leadId));
   if (!lead) fail("/admin/leads", "Lead no encontrado");
   if (lead.status === status) fail(back, "El lead ya está en ese estado");
+  if (role !== "admin" && (status === "reservado" || status === "ganado")) fail(back, "Reservar o marcar ganado lo hace un administrador");
 
   // Regla del plan: no se reserva sin anticipo verificado.
   if (status === "reservado") {
@@ -184,6 +274,17 @@ export async function changeLeadStatus(formData: FormData) {
     if (!paid) fail(back, "Para reservar se necesita un anticipo verificado");
   }
   if (status === "perdido" && !lostReason) fail(back, "Indica el motivo de pérdida");
+  // Ganado = entregado y saldo completo verificado en al menos un proyecto del lead.
+  if (status === "ganado") {
+    const leadProjects = await db.select().from(projects).where(eq(projects.leadId, leadId));
+    let blocker: string | null = leadProjects.length ? null : "Para marcar ganado se necesita un proyecto entregado";
+    for (const p of leadProjects) {
+      const [q] = await db.select().from(quotes).where(eq(quotes.id, p.quoteId));
+      blocker = canMarkWon({ delivered: p.status === "entregado", totalCents: q?.totalCents ?? 0, verifiedPaidCents: await verifiedPaidFor(p.quoteId) });
+      if (!blocker) break;
+    }
+    if (blocker) fail(back, blocker);
+  }
 
   await db
     .update(leads)
@@ -195,9 +296,19 @@ export async function changeLeadStatus(formData: FormData) {
     })
     .where(eq(leads.id, leadId));
   await db.insert(leadEvents).values({ leadId, type: "status_change", fromStatus: lead.status, toStatus: status, note, actor });
+
+  // Al reservar: proyecto automático y, si está configurado, evento en Google Calendar (W06).
+  let aviso: string | null = null;
+  if (status === "reservado") {
+    const project = await ensureProjectForLead(leadId, actor);
+    if (project && calendarConfigured()) {
+      const r = await syncProjectCalendar(project.id, actor);
+      if (!r.ok) aviso = r.reason === "conflict" ? `Calendario: ${r.message}. Revísalo en el proyecto ${project.id}.` : `Calendario: ${r.message}`;
+    }
+  }
   revalidatePath(back);
   revalidatePath("/admin");
-  redirect(back);
+  redirect(aviso ? `${back}?aviso=${encodeURIComponent(aviso)}` : back);
 }
 
 const contactSchema = z.object({
@@ -208,7 +319,7 @@ const contactSchema = z.object({
 });
 
 export async function logLeadActivity(formData: FormData) {
-  const actor = await requireAdmin();
+  const { email: actor } = await requireUser();
   const parsed = contactSchema.safeParse(fields(formData));
   if (!parsed.success) fail("/admin/leads", firstIssue(parsed.error));
   const { leadId, kind, note, nextFollowupAt } = parsed.data;
@@ -361,6 +472,8 @@ export async function verifyPayment(formData: FormData) {
 
 const expenseSchema = z.object({
   date: optionalDate,
+  projectId: optionalText,
+  back: z.enum(["/admin/gastos", "proyecto"]).optional(),
   category: z.enum(EXPENSE_CATEGORIES),
   amount: pesosToCents,
   campaign: optionalText,
@@ -373,24 +486,31 @@ export async function addExpense(formData: FormData) {
   const parsed = expenseSchema.safeParse(fields(formData));
   if (!parsed.success) fail("/admin/gastos", firstIssue(parsed.error));
   const d = parsed.data;
-  if (!d.amount) fail("/admin/gastos", "Indica el monto");
+  const back = d.back === "proyecto" && d.projectId ? `/admin/proyectos/${d.projectId}` : "/admin/gastos";
+  if (!d.amount) fail(back, "Indica el monto");
+  if (d.projectId) {
+    const [p] = await db.select({ id: projects.id }).from(projects).where(eq(projects.id, d.projectId));
+    if (!p) fail(back, "Proyecto no encontrado");
+  }
   const id = await nextSequentialId(expenses, expenses.id, "G");
   await db.insert(expenses).values({
     id,
     date: d.date ?? todayCancun(),
     category: d.category,
     amountCents: d.amount,
+    projectId: d.projectId ?? null,
     campaign: d.campaign ?? null,
     receiptReference: d.receiptReference ?? null,
     notes: d.notes ?? null,
   });
   revalidatePath("/admin/gastos");
   revalidatePath("/admin");
-  redirect("/admin/gastos");
+  if (d.projectId) revalidatePath(`/admin/proyectos/${d.projectId}`);
+  redirect(back);
 }
 
 export async function setDailyProspects(formData: FormData) {
-  await requireAdmin();
+  await requireUser();
   const n = Number(formData.get("prospectsContacted"));
   if (!Number.isInteger(n) || n < 0 || n > 500) fail("/admin", "Número de contactos inválido");
   const date = todayCancun();

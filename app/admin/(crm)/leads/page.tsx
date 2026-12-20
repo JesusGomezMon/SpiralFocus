@@ -4,7 +4,7 @@ import { db, schema } from "@/lib/db";
 import { LEAD_PRIORITIES, LEAD_STATUSES } from "@/lib/db/schema";
 import { formatDate } from "@/lib/crm/dates";
 import { SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/crm/labels";
-import { requireAdmin } from "@/lib/crm/session";
+import { requireUser } from "@/lib/crm/session";
 import { Badge, ghostButtonClass, inputClass } from "../../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 type Search = { status?: string; priority?: string; q?: string };
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<Search> }) {
-  await requireAdmin();
+  await requireUser();
   const { status, priority, q } = await searchParams;
   const { leads } = schema;
 

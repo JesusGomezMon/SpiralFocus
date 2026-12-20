@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { resolveIntegrationError } from "@/lib/crm/actions";
+import { calendarConfigured } from "@/lib/crm/calendar";
 import { formatDateTime } from "@/lib/crm/dates";
 import { requireAdmin } from "@/lib/crm/session";
 import { Badge, Card, ghostButtonClass } from "../../_components/ui";
@@ -14,6 +15,8 @@ export default async function IntegrationsPage() {
     meta: !!(process.env.META_APP_SECRET && process.env.META_VERIFY_TOKEN && process.env.META_PAGE_ACCESS_TOKEN && process.env.META_GRAPH_VERSION),
     email: !!(process.env.RESEND_API_KEY && process.env.NOTIFY_EMAIL && process.env.RESEND_FROM),
     cron: !!process.env.CRON_SECRET,
+    calendar: calendarConfigured(),
+    staff: !!process.env.STAFF_EMAILS?.trim(),
   };
   const ok = (v: boolean) => <Badge tone={v ? "bg-emerald-100 text-emerald-900" : "bg-stone-200 text-stone-700"}>{v ? "Configurado" : "Pendiente"}</Badge>;
 
@@ -24,7 +27,9 @@ export default async function IntegrationsPage() {
         <ul className="space-y-2 text-sm">
           <li className="flex justify-between">Meta Lead Ads (webhook /api/webhooks/meta-leads) {ok(configured.meta)}</li>
           <li className="flex justify-between">Avisos por correo (Resend) {ok(configured.email)}</li>
-          <li className="flex justify-between">Recordatorio diario de seguimientos (Vercel Cron) {ok(configured.cron)}</li>
+          <li className="flex justify-between">Recordatorio diario, renovaciones y reporte semanal (Vercel Cron) {ok(configured.cron)}</li>
+          <li className="flex justify-between">Google Calendar al reservar (W06) {ok(configured.calendar)}</li>
+          <li className="flex justify-between">Colaboradores con acceso limitado (STAFF_EMAILS) {ok(configured.staff)}</li>
         </ul>
       </Card>
       <Card title="Errores registrados">
