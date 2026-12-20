@@ -9,6 +9,7 @@ const nav = [
   { href: "/personas", label: "Personas" },
   { href: "/empresas", label: "Empresas" },
   { href: "/#trabajo", label: "Trabajo" },
+  { href: "/cotiza", label: "Cotiza" },
 ];
 
 export function SiteHeader() {

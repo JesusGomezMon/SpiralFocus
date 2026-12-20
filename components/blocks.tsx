@@ -1,7 +1,10 @@
 "use client";
 
-import { FormEvent } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useActionState, useState } from "react";
 import { ctaMicro, waLink } from "@/lib/brand";
+import { submitContactForm, type ContactFormState } from "@/lib/crm/public-actions";
 
 /** Microcopy humano junto a los CTA (sin urgencia artificial). */
 export function CtaMicro({ className = "" }: { className?: string }) {
@@ -39,7 +42,9 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   );
 }
 
-/** Sección de contacto + formulario que abre WhatsApp. Compartida por las tres rutas. */
+const inputCls = "border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]";
+
+/** Sección de contacto + formulario que llega al CRM. Compartida por las tres rutas. */
 export function ContactSection({
   id = "contacto",
   eyebrow,
@@ -57,19 +62,9 @@ export function ContactSection({
   waMessage: string;
   topicPlaceholder: string;
 }) {
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const fd = new FormData(e.currentTarget);
-    const msg = [
-      "Hola, quiero hablar con Spiral Focus.",
-      `Nombre: ${fd.get("nombre")}`,
-      `Correo: ${fd.get("correo")}`,
-      `WhatsApp: ${fd.get("whatsapp")}`,
-      `Sobre: ${fd.get("tema")}`,
-      `Mensaje: ${fd.get("mensaje")}`,
-    ].join("\n");
-    window.open(waLink(msg), "_blank", "noopener,noreferrer");
-  }
+  const pathname = usePathname();
+  const [startedAt] = useState(() => Date.now());
+  const [state, formAction, pending] = useActionState<ContactFormState, FormData>(submitContactForm, { status: "idle" });
 
   return (
     <section className="sf-section sf-section-dark" id={id}>
@@ -82,17 +77,57 @@ export function ContactSection({
             {ctaLabel}
           </a>
           <CtaMicro className="!text-[var(--arena)]" />
+          <p className="mt-4 text-sm text-[var(--arena)]">
+            ¿Prefieres darnos todos los detalles?{" "}
+            <Link className="underline hover:text-[var(--terracota)]" href="/cotiza">
+              Pide tu cotización
+            </Link>
+            .
+          </p>
         </div>
-        <form className="grid gap-3 border border-[#3a342f] p-6" onSubmit={onSubmit}>
-          <input className="border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]" name="nombre" placeholder="Nombre" required />
-          <input className="border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]" name="correo" placeholder="Correo" required type="email" />
-          <input className="border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]" name="whatsapp" placeholder="WhatsApp" required />
-          <input className="border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]" name="tema" placeholder={topicPlaceholder} required />
-          <textarea className="border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]" name="mensaje" placeholder="Cuéntame un poco más" rows={4} />
-          <button className="sf-cta w-full cursor-pointer border-0" type="submit">
-            Enviar por WhatsApp
-          </button>
-        </form>
+        {state.status === "ok" ? (
+          <div className="grid content-center gap-4 border border-[#3a342f] p-6" role="status">
+            <p className="sf-display text-3xl text-[var(--crema)]">Gracias, ya tenemos tu mensaje.</p>
+            <p className="text-[var(--arena)]">Te respondemos personalmente por WhatsApp. Si quieres adelantar la conversación, escríbenos directo.</p>
+            <a className="sf-cta w-fit" href={waLink(waMessage)} rel="noreferrer" target="_blank">
+              Abrir WhatsApp
+            </a>
+          </div>
+        ) : (
+          <form action={formAction} className="grid gap-3 border border-[#3a342f] p-6">
+            <input name="startedAt" type="hidden" value={startedAt} />
+            <input name="origin" type="hidden" value={pathname || "/"} />
+            <div aria-hidden className="absolute -left-[9999px]">
+              <label>
+                No llenar
+                <input autoComplete="off" name="website" tabIndex={-1} />
+              </label>
+            </div>
+            {state.status === "error" && (
+              <p className="border border-red-400/60 bg-red-950/40 p-3 text-sm text-red-100" role="alert">
+                {state.error}
+              </p>
+            )}
+            <input autoComplete="name" className={inputCls} name="contactName" placeholder="Nombre" required />
+            <input autoComplete="email" className={inputCls} name="email" placeholder="Correo (opcional)" type="email" />
+            <input autoComplete="tel" className={inputCls} inputMode="tel" name="phone" placeholder="WhatsApp (10 dígitos)" required type="tel" />
+            <input className={inputCls} name="topic" placeholder={topicPlaceholder} required />
+            <textarea className={inputCls} maxLength={1500} name="message" placeholder="Cuéntame un poco más" rows={4} />
+            <label className="flex items-start gap-3 text-xs text-[var(--arena)]">
+              <input className="mt-0.5" name="consent" required type="checkbox" />
+              <span>
+                Acepto que Spiral Focus use mis datos para responder, conforme al{" "}
+                <Link className="underline" href="/aviso-de-privacidad">
+                  aviso de privacidad
+                </Link>
+                .
+              </span>
+            </label>
+            <button className="sf-cta w-full cursor-pointer border-0 disabled:opacity-60" disabled={pending} type="submit">
+              {pending ? "Enviando…" : "Enviar"}
+            </button>
+          </form>
+        )}
       </div>
     </section>
   );

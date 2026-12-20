@@ -51,3 +51,8 @@ img/faro.png
 img/faro.png.xmp
 
 .vercel
+
+!.env.example
+
+# base de datos local del CRM
+/data/
