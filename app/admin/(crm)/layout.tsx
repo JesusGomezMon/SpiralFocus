@@ -6,6 +6,7 @@ const nav = [
   { href: "/admin", label: "Panel" },
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/gastos", label: "Gastos" },
+  { href: "/admin/integraciones", label: "Integraciones" },
 ];
 
 export default async function CrmLayout({ children }: { children: React.ReactNode }) {

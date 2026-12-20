@@ -69,9 +69,44 @@ npm run lint
 Probado de punta a punta en navegador: login, alta, duplicado, bloqueo de reserva, cotización 1,499 / 749.50,
 rechazo de tarjeta completa, pago verificado, reserva y métricas del panel.
 
-## Siguiente (Sprint 2)
+## Sprint 2: captación y avisos
 
-- Formulario público `/cotiza` con aviso de privacidad y consentimiento.
-- Webhook propio de Meta Lead Ads (`/api/webhooks/meta-leads`): verificación de token y firma, lectura del lead por
-  Graph API, normalización, deduplicación, registro en `integration_errors`.
-- Recordatorio diario de seguimientos por correo (Vercel Cron).
+| Ruta | Uso |
+| --- | --- |
+| `/cotiza` | Formulario público con consentimiento; crea lead `web_form` o agrega nota si el teléfono ya existe. Trampa anti-bots y descarte de envíos instantáneos |
+| `/aviso-de-privacidad` | Aviso de privacidad simplificado. Revísalo con un abogado antes de anunciar |
+| `/api/webhooks/meta-leads` | Webhook propio de Meta Lead Ads (sin n8n) |
+| `/api/cron/followups` | Recordatorio diario de seguimientos por correo (9:00 Cancún) |
+| `/admin/integraciones` | Estado de configuración y errores de integración |
+
+### Configurar Meta Lead Ads
+
+1. En developers.facebook.com, en tu app: producto Webhooks → objeto **Page** → URL
+   `https://spiralfocus.mx/api/webhooks/meta-leads` y un token de verificación que inventes
+   (el mismo valor va en `META_VERIFY_TOKEN`). Suscribe el campo `leadgen`.
+2. Suscribe tu página a la app y genera un token de acceso de página con permiso para leer leads
+   (revisa en la documentación vigente de Meta los permisos exactos y si tu app necesita revisión).
+3. En Vercel agrega `META_VERIFY_TOKEN`, `META_APP_SECRET`, `META_PAGE_ACCESS_TOKEN` y `META_GRAPH_VERSION`
+   (la versión que muestre tu app). Redespliega.
+4. Prueba con la herramienta de pruebas de Lead Ads de Meta y revisa `/admin/integraciones`.
+
+Comportamiento: firma `X-Hub-Signature-256` obligatoria; un mismo `leadgen_id` nunca crea dos leads; si el teléfono ya
+existe se agrega como nota; leads sin teléfono ni correo, o fallas de Graph API, quedan en `integration_errors`. El
+webhook responde 200 aunque un lead falle, para que Meta no reintente en bucle.
+
+### Avisos por correo y cron
+
+Opcional: crea una cuenta en Resend, verifica el dominio y agrega `RESEND_API_KEY`, `RESEND_FROM`, `NOTIFY_EMAIL` y
+`APP_URL`. Sin esto todo funciona; solo no llegan correos. Para el cron agrega `CRON_SECRET` (Vercel lo envía como
+`Authorization: Bearer`). Los avisos llevan nombre, servicio y enlace; nunca teléfono ni correo del lead.
+
+### Pruebas del Sprint 2
+
+Probado con una Graph API simulada y en navegador: verificación del webhook, firma inválida (401), lead creado,
+reintento sin duplicar, fusión por teléfono, errores registrados, cron con y sin secreto, formulario con
+consentimiento, duplicado, bots y teléfono inválido.
+
+## Siguiente (Sprint 3)
+
+- Google Calendar al reservar, producción y entregas, renovaciones de planes mensuales.
+- Conectar los formularios actuales del sitio (hoy abren WhatsApp) al CRM durante el rediseño.

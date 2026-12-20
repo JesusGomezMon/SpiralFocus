@@ -22,7 +22,7 @@ import { newLeadId, nextSequentialId } from "./ids";
 import { quoteTotals, toE164MX } from "./money";
 import { requireAdmin } from "./session";
 
-const { leads, leadEvents, quotes, payments, packages, expenses, dailyActivity, settings } = schema;
+const { leads, leadEvents, quotes, payments, packages, expenses, dailyActivity, settings, integrationErrors } = schema;
 
 // ---------- utilidades ----------
 
@@ -400,4 +400,13 @@ export async function setDailyProspects(formData: FormData) {
     .onConflictDoUpdate({ target: dailyActivity.date, set: { prospectsContacted: n } });
   revalidatePath("/admin");
   redirect("/admin");
+}
+
+export async function resolveIntegrationError(formData: FormData) {
+  await requireAdmin();
+  const id = Number(formData.get("id"));
+  if (!Number.isInteger(id)) fail("/admin/integraciones", "Registro inválido");
+  await db.update(integrationErrors).set({ resolved: true }).where(eq(integrationErrors.id, id));
+  revalidatePath("/admin/integraciones");
+  redirect("/admin/integraciones");
 }
