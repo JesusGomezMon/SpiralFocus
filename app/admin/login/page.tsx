@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { auth, devLoginEnabled, isAllowedEmail } from "@/auth";
-import { signInDev, signInWithGoogle } from "@/lib/crm/actions";
+import { auth, devLoginEnabled, devStaffLoginEnabled, isAllowedEmail } from "@/auth";
+import { signInDev, signInDevStaff, signInWithGoogle } from "@/lib/crm/actions";
 import { buttonClass, ghostButtonClass } from "../_components/ui";
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -23,6 +23,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {devLoginEnabled && (
         <form action={signInDev} className="mt-3">
           <button className={`${ghostButtonClass} w-full`}>Entrar (solo desarrollo local)</button>
+        </form>
+      )}
+      {devStaffLoginEnabled && (
+        <form action={signInDevStaff} className="mt-3">
+          <button className={`${ghostButtonClass} w-full`}>Entrar como colaborador (solo desarrollo local)</button>
         </form>
       )}
     </main>

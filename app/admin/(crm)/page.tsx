@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { setDailyProspects } from "@/lib/crm/actions";
 import { formatDate } from "@/lib/crm/dates";
-import { STATUS_LABEL, STATUS_TONE } from "@/lib/crm/labels";
+import { PROJECT_STATUS_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/crm/labels";
 import { getDueFollowups, getMetrics } from "@/lib/crm/metrics";
 import { formatMXN } from "@/lib/crm/money";
+import { getActiveProjects, getUpcomingRenewals } from "@/lib/crm/projects";
+import { requireUser } from "@/lib/crm/session";
 import { Badge, Card, Notice, Stat, buttonClass, inputClass } from "../_components/ui";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +15,10 @@ const times = (v: number | null) => (v === null ? "N/D" : `${v.toFixed(2)}x`);
 const money = (v: number | null) => (v === null ? "N/D" : formatMXN(Math.round(v)));
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { role } = await requireUser();
+  const isAdmin = role === "admin";
   const { error } = await searchParams;
-  const [m, followups] = await Promise.all([getMetrics(), getDueFollowups()]);
+  const [m, followups, active, renewals] = await Promise.all([getMetrics(), getDueFollowups(), getActiveProjects(), getUpcomingRenewals(7)]);
   const progress = m.goal14 > 0 ? Math.min(100, (m.verifiedCash / m.goal14) * 100) : 0;
 
   return (
@@ -31,6 +35,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         </form>
       </div>
 
+      {isAdmin && (
+      <>
       <Card title="Meta de 14 días">
         <div className="flex items-baseline justify-between text-sm">
           <span>
@@ -55,7 +61,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <Stat label="ROAS (cobros de anuncios)" value={times(m.roas)} />
         <Stat label="Caja recuperada" value={formatMXN(m.cashRecovered)} hint="Cobros verificados − todos los gastos" />
         <Stat label="Saldo para recuperar equipo" value={formatMXN(m.equipmentBalance)} hint={`Inversión ${formatMXN(m.equipment)}`} />
+        <Stat label="Ingresos entregados" value={formatMXN(m.revenueDelivered)} hint="Proyectos marcados como entregados" />
       </div>
+      </>
+      )}
 
       <Card title={`Seguimientos para hoy (${followups.length})`}>
         {followups.length === 0 ? (
@@ -77,6 +86,45 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </ul>
         )}
       </Card>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title={`Proyectos activos (${active.length})`}>
+          {active.length === 0 ? (
+            <p className="text-sm text-stone-500">Sin proyectos en curso.</p>
+          ) : (
+            <ul className="divide-y divide-stone-100 text-sm">
+              {active.map((p) => (
+                <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <Link href={`/admin/proyectos/${p.id}`} className="font-medium hover:underline">
+                    {p.name ?? p.contactName}
+                  </Link>
+                  <span className="text-stone-500">
+                    {PROJECT_STATUS_LABEL[p.status]} · {formatDate(p.sessionDate)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+        <Card title={`Renovaciones en 7 días (${renewals.length})`}>
+          {renewals.length === 0 ? (
+            <p className="text-sm text-stone-500">Ninguna esta semana.</p>
+          ) : (
+            <ul className="divide-y divide-stone-100 text-sm">
+              {renewals.map((r) => (
+                <li key={r.projectId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <Link href={`/admin/proyectos/${r.projectId}`} className="font-medium hover:underline">
+                    {r.name ?? r.contactName}
+                  </Link>
+                  <span className="text-stone-500">
+                    {r.packageId} · {formatDate(r.nextRenewal)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

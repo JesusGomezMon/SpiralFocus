@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Base SQLite desechable solo para compilar y probar; nunca la de producción.
+      DATABASE_URL: file:./data/ci.db
+      AUTH_SECRET: ci-only-not-a-real-secret
+      ADMIN_EMAILS: ci@example.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - name: Migraciones sobre base vacía
+        run: mkdir -p data && npm run db:migrate
+      - run: npm run build

@@ -106,7 +106,39 @@ Probado con una Graph API simulada y en navegador: verificación del webhook, fi
 reintento sin duplicar, fusión por teléfono, errores registrados, cron con y sin secreto, formulario con
 consentimiento, duplicado, bots y teléfono inválido.
 
-## Siguiente (Sprint 3)
+## Sprint 3: producción, cierre y automatizaciones
 
-- Google Calendar al reservar, producción y entregas, renovaciones de planes mensuales.
-- Conectar los formularios actuales del sitio (hoy abren WhatsApp) al CRM durante el rediseño.
+| Ruta | Uso |
+| --- | --- |
+| `/admin/leads/[id]/editar` | Editar los datos de un lead; el historial registra qué campos cambiaron |
+| `/admin/proyectos` | Proyectos activos, entregados y con renovación |
+| `/admin/proyectos/[id]` | Fecha y hora de sesión, locación, estado, entrega, aprobación, permiso de publicación, horas reales, cierre, margen, calendario, renovación e ideas |
+| `/admin/reporte` | Vista previa del reporte semanal (W07) |
+| `/api/cron/weekly` | Reporte semanal por correo, lunes 9:00 Cancún |
+
+### Reglas nuevas
+
+- Al pasar un lead a **reservado** se crea su proyecto (una vez por cotización) y, si Google Calendar está
+  configurado, su evento. El evento usa un ID fijo por proyecto: reintentar nunca lo duplica. Si hay otros
+  eventos en ese horario no se crea nada; el proyecto muestra los choques y un botón «Crear de todos modos».
+- **Marcar entregado** exige el enlace de entrega y fija el ingreso entregado (total de la cotización).
+- **Ganado** exige proyecto entregado y saldo completo verificado, desde el proyecto o desde el cambio de estado.
+- Gastos con **proyecto** calculan el margen real: ingreso − gastos ligados, en % y por hora real.
+- Planes `*_MENSUAL`: la renovación se fija a un mes de la sesión. El cron diario avisa 7 días antes y el mismo
+  día. «Crear cotización de renovación» deja un borrador y mueve la fecha un mes. Nada se cobra solo.
+- **Roles**: `ADMIN_EMAILS` ve todo. `STAFF_EMAILS` (colaborador) ve leads, contactos, proyectos e ideas;
+  no ve cotizaciones, pagos, gastos, métricas de dinero, reporte ni integraciones, y no puede reservar ni marcar ganado.
+- **Formularios públicos** (`/cotiza` y el contacto de `/`, `/personas` y `/empresas`): crean o fusionan el lead
+  por teléfono, con consentimiento, trampa anti-bots, descarte de envíos instantáneos y límite de 5 envíos por
+  hora por IP y 3 por día por teléfono. Los límites se guardan con hash, nunca la IP en claro.
+
+### Pruebas y CI
+
+`.github/workflows/ci.yml` corre `npm test`, `tsc`, lint, migraciones sobre una base vacía y `build` en cada PR.
+`.github/workflows/backup.yml` respalda Turso a diario, cifrado (ver `docs/PRODUCCION.md`).
+
+## Pendiente
+
+- W02 WhatsApp Cloud API (fase 2, después de validar requisitos, costos y el número actual).
+- Configurar Meta Lead Ads solo si se usa formulario instantáneo.
+- Rediseño del sitio (PR #1); al fusionarlo, conservar el `ContactSection` conectado al CRM.

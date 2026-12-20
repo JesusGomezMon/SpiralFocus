@@ -166,30 +166,68 @@ export const payments = sqliteTable(
   (t) => [index("payments_quote_idx").on(t.quoteId)],
 );
 
-export const projects = sqliteTable("projects", {
-  id: text("id").primaryKey(), // PR-0001
-  leadId: text("lead_id")
-    .notNull()
-    .references(() => leads.id),
-  quoteId: text("quote_id")
-    .notNull()
-    .references(() => quotes.id),
-  sessionDate: text("session_date"),
-  location: text("location"),
-  status: text("status", { enum: PROJECT_STATUSES }).notNull().default("programado"),
-  deliveryDue: text("delivery_due"),
-  deliveryUrl: text("delivery_url"),
-  approvalStatus: text("approval_status", { enum: ["pendiente", "aprobado", "con_cambios"] })
-    .notNull()
-    .default("pendiente"),
-  publicationPermission: text("publication_permission", { enum: ["pendiente", "si", "no"] })
-    .notNull()
-    .default("pendiente"),
-  feedback: text("feedback"),
-  nextRenewal: text("next_renewal"),
-  actualMinutes: integer("actual_minutes"), // horas reales para medir margen
-  createdAt: createdAt(),
-  updatedAt: updatedAt(),
+export const projects = sqliteTable(
+  "projects",
+  {
+    id: text("id").primaryKey(), // PR-0001
+    leadId: text("lead_id")
+      .notNull()
+      .references(() => leads.id),
+    quoteId: text("quote_id")
+      .notNull()
+      .references(() => quotes.id),
+    sessionDate: text("session_date"),
+    sessionTime: text("session_time"), // HH:MM en Cancún; sin hora = evento de día completo
+    location: text("location"),
+    status: text("status", { enum: PROJECT_STATUSES }).notNull().default("programado"),
+    deliveryDue: text("delivery_due"),
+    deliveryUrl: text("delivery_url"),
+    approvalStatus: text("approval_status", { enum: ["pendiente", "aprobado", "con_cambios"] })
+      .notNull()
+      .default("pendiente"),
+    publicationPermission: text("publication_permission", { enum: ["pendiente", "si", "no"] })
+      .notNull()
+      .default("pendiente"),
+    feedback: text("feedback"),
+    nextRenewal: text("next_renewal"),
+    actualMinutes: integer("actual_minutes"), // horas reales para medir margen
+    revenueCents: integer("revenue_cents"), // ingreso entregado: se fija al marcar entregado
+    deliveredAt: integer("delivered_at", { mode: "timestamp_ms" }),
+    calendarEventId: text("calendar_event_id"),
+    notes: text("notes"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("projects_quote_uq").on(t.quoteId), index("projects_renewal_idx").on(t.nextRenewal)],
+);
+
+/** W08: ideas de reels, listas de tomas y textos por cliente (se escriben a mano, nada se publica solo). */
+export const IDEA_KINDS = ["reel", "tomas", "texto"] as const;
+export const IDEA_STATUSES = ["idea", "aprobada", "usada", "descartada"] as const;
+export const contentIdeas = sqliteTable(
+  "content_ideas",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    leadId: text("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    projectId: text("project_id").references(() => projects.id),
+    kind: text("kind", { enum: IDEA_KINDS }).notNull(),
+    title: text("title").notNull(),
+    body: text("body"),
+    status: text("status", { enum: IDEA_STATUSES }).notNull().default("idea"),
+    actor: text("actor"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("content_ideas_lead_idx").on(t.leadId)],
+);
+
+/** Límite de envíos de formularios públicos. La llave es un hash, nunca la IP en claro. */
+export const rateLimits = sqliteTable("rate_limits", {
+  key: text("key").primaryKey(),
+  windowStart: integer("window_start").notNull(),
+  count: integer("count").notNull().default(0),
 });
 
 export const expenses = sqliteTable("expenses", {

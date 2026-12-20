@@ -5,7 +5,7 @@ import { todayCancun } from "./dates";
 import { AD_SOURCES, CLIENT_STATUSES, CLOSED_STATUSES, QUALIFIED_STATUSES } from "./labels";
 import { equipmentBalance, ratio } from "./money";
 
-const { leads, payments, expenses, dailyActivity, settings } = schema;
+const { leads, payments, expenses, dailyActivity, settings, projects } = schema;
 
 const n = (v: unknown) => Number(v ?? 0);
 
@@ -27,6 +27,7 @@ export async function getMetrics() {
     .innerJoin(leads, eq(leads.id, payments.leadId))
     .where(and(eq(payments.verified, true), inArray(leads.source, [...AD_SOURCES])));
 
+  const [deliveredRow] = await db.select({ s: sum(projects.revenueCents) }).from(projects).where(eq(projects.status, "entregado"));
   const adSpend = n(adSpendRow?.s);
   const equipment = n(equipmentRow?.s);
   const nonEquipment = n(nonEquipRow?.s);
@@ -59,6 +60,7 @@ export async function getMetrics() {
     cashRecovered: verifiedCash - n(allExpRow?.s),
     equipmentBalance: equipmentBalance(equipment, verifiedCash, nonEquipment),
     goal14: n(goalRow?.value),
+    revenueDelivered: n(deliveredRow?.s),
     prospectsToday: today?.prospectsContacted ?? 0,
   };
 }

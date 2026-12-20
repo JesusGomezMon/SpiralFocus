@@ -66,3 +66,11 @@ export const QUALIFIED_STATUSES = [
 export const CLIENT_STATUSES = ["reservado", "produccion", "edicion", "entregado", "ganado"] as const;
 export const CLOSED_STATUSES = ["entregado", "ganado", "perdido", "no_contactar"] as const;
 export const AD_SOURCES = ["whatsapp_ads", "meta_lead_ads"] as const;
+
+export const PROJECT_STATUS_LABEL: Record<string, string> = {
+  programado: "Programado",
+  en_produccion: "En producción",
+  en_edicion: "En edición",
+  en_revision: "En revisión",
+  entregado: "Entregado",
+};

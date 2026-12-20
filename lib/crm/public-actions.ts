@@ -1,6 +1,7 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
@@ -9,8 +10,13 @@ import { newLeadId } from "./ids";
 import { toE164MX } from "./money";
 import { adminUrl, notifyInternal } from "./notify";
 import { suggestPriority } from "./priority";
+import { allowHit } from "./rate-limit";
 
 const { leads, leadEvents, packages } = schema;
+
+const HOUR = 60 * 60 * 1000;
+/** Límites por envío público: por IP (anónima, con hash) y por teléfono. */
+const LIMITS = { ipPerHour: 5, phonePerDay: 3 };
 
 const formSchema = z.object({
   contactName: z.string().trim().min(2, "Escribe tu nombre").max(120),
@@ -18,38 +24,50 @@ const formSchema = z.object({
   phone: z.string().trim().min(1, "Escribe tu WhatsApp"),
   email: z.union([z.literal(""), z.email("Correo inválido")]).optional(),
   serviceInterest: z.string().trim().max(40).optional(),
+  topic: z.string().trim().max(200).optional(),
   desiredDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   message: z.string().trim().max(1500).optional(),
   consent: z.literal("on", { error: "Necesitamos tu autorización para contactarte" }),
   website: z.string().max(0).optional(), // trampa para bots: debe ir vacío
   startedAt: z.coerce.number().optional(),
+  origin: z.string().max(40).optional(), // ruta del sitio que envió el formulario
 });
 
-function back(message: string): never {
-  redirect(`/cotiza?error=${encodeURIComponent(message)}`);
+type Outcome = { ok: true } | { ok: false; error: string };
+
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "desconocida";
 }
 
-/** Formulario público de /cotiza. Sin sesión: valida todo, ignora bots y nunca duplica por teléfono. */
-export async function submitQuoteRequest(formData: FormData) {
+/**
+ * Alta pública compartida por /cotiza y los formularios del sitio. Sin sesión: valida, ignora bots,
+ * limita envíos y nunca duplica por teléfono. Los bots reciben "ok" sin guardar nada.
+ */
+async function ingestPublicRequest(formData: FormData): Promise<Outcome> {
   const raw = Object.fromEntries(Array.from(formData.entries()).map(([k, v]) => [k, typeof v === "string" ? v : ""]));
   const parsed = formSchema.safeParse(raw);
   if (!parsed.success) {
-    // Bot que llenó la trampa: respondemos como si todo saliera bien y no guardamos nada.
-    if (parsed.error.issues.some((i) => i.path[0] === "website")) redirect("/cotiza/gracias");
-    back(parsed.error.issues[0]?.message ?? "Revisa los datos");
+    if (parsed.error.issues.some((i) => i.path[0] === "website")) return { ok: true };
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Revisa los datos" };
   }
   const d = parsed.data;
-  if (d.startedAt && Date.now() - d.startedAt < 2500) redirect("/cotiza/gracias"); // envío demasiado rápido = bot
+  if (d.startedAt && Date.now() - d.startedAt < 2500) return { ok: true }; // envío demasiado rápido = bot
 
   const phoneE164 = toE164MX(d.phone);
-  if (!phoneE164) back("Escribe un WhatsApp de 10 dígitos");
+  if (!phoneE164) return { ok: false, error: "Escribe un WhatsApp de 10 dígitos" };
+
+  const tooMany = { ok: false as const, error: "Recibimos varias solicitudes seguidas. Escríbenos por WhatsApp y te atendemos." };
+  if (!(await allowHit("form_ip", await clientIp(), LIMITS.ipPerHour, HOUR))) return tooMany;
+  if (!(await allowHit("form_phone", phoneE164, LIMITS.phonePerDay, 24 * HOUR))) return tooMany;
 
   let service: string | null = null;
   if (d.serviceInterest) {
     const [pkg] = await db.select({ id: packages.id }).from(packages).where(eq(packages.id, d.serviceInterest));
     service = pkg?.id ?? null;
   }
-  const note = d.message || null;
+  const origin = d.origin ? ` (${d.origin})` : "";
+  const note = [d.topic ? `Sobre: ${d.topic}` : null, d.message || null].filter(Boolean).join("\n") || null;
 
   const [existing] = await db.select({ id: leads.id }).from(leads).where(eq(leads.phoneE164, phoneE164));
   if (existing) {
@@ -57,10 +75,10 @@ export async function submitQuoteRequest(formData: FormData) {
     await db.insert(leadEvents).values({
       leadId: existing.id,
       type: "note",
-      note: `Nueva solicitud desde /cotiza${service ? ` · ${service}` : ""}${note ? `\n${note}` : ""}`.slice(0, 2000),
+      note: `Nueva solicitud desde el sitio${origin}${service ? ` · ${service}` : ""}${note ? `\n${note}` : ""}`.slice(0, 2000),
       actor: "web_form",
     });
-    redirect("/cotiza/gracias");
+    return { ok: true };
   }
 
   const id = newLeadId();
@@ -72,6 +90,7 @@ export async function submitQuoteRequest(formData: FormData) {
     phoneE164,
     email: d.email ? d.email.toLowerCase() : null,
     source: "web_form",
+    campaign: d.origin ?? null,
     serviceInterest: service,
     desiredDate: d.desiredDate || null,
     priority: suggestPriority({ serviceInterest: service, desiredDate: d.desiredDate || null }),
@@ -82,6 +101,24 @@ export async function submitQuoteRequest(formData: FormData) {
     notes: note,
   });
   await db.insert(leadEvents).values({ leadId: id, type: "created", toStatus: "nuevo", actor: "web_form" });
-  await notifyInternal(`Nueva solicitud web: ${d.businessName || d.contactName}`, `Servicio: ${service ?? "sin definir"}\nAbrir: ${adminUrl(`/admin/leads/${id}`)}`);
+  await notifyInternal(
+    `Nueva solicitud web: ${d.businessName || d.contactName}`,
+    `Origen: ${d.origin ?? "/cotiza"}\nServicio: ${service ?? "sin definir"}\nAbrir: ${adminUrl(`/admin/leads/${id}`)}`,
+  );
+  return { ok: true };
+}
+
+/** Formulario de /cotiza (redirige). */
+export async function submitQuoteRequest(formData: FormData) {
+  const r = await ingestPublicRequest(formData);
+  if (!r.ok) redirect(`/cotiza?error=${encodeURIComponent(r.error)}`);
   redirect("/cotiza/gracias");
+}
+
+export type ContactFormState = { status: "idle" | "ok" | "error"; error?: string };
+
+/** Formulario de contacto de /, /personas y /empresas (useActionState, sin salir de la página). */
+export async function submitContactForm(_prev: ContactFormState, formData: FormData): Promise<ContactFormState> {
+  const r = await ingestPublicRequest(formData);
+  return r.ok ? { status: "ok" } : { status: "error", error: r.error };
 }
