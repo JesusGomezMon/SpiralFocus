@@ -12,7 +12,7 @@ export const metadata = {
   description: "Cuéntanos qué quieres mostrar y te respondemos personalmente con una propuesta.",
 };
 
-const field = "w-full border border-stone-300 bg-white p-3 text-sm text-[var(--negro)] focus:border-[var(--dorado)] focus:outline-none";
+const field = "sf-field";
 
 export default async function CotizaPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -28,7 +28,7 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
       <main className="sf-section">
         <div className="sf-wrap max-w-2xl">
           <p className="sf-eyebrow">Cotización</p>
-          <h1 className="sf-display mt-5 text-4xl md:text-5xl">Cuéntanos qué quieres mostrar</h1>
+          <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)]">Cuéntanos qué quieres mostrar</h1>
           <p className="mt-4 text-[var(--muted)]">Te respondemos personalmente por WhatsApp. Sin compromiso.</p>
 
           {error && (
@@ -37,7 +37,7 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
             </p>
           )}
 
-          <form action={submitQuoteRequest} className="mt-8 grid gap-4">
+          <form action={submitQuoteRequest} className="sf-card mt-8 grid gap-4">
             <StartedAt />
             <div aria-hidden className="absolute -left-[9999px]">
               <label>
@@ -45,26 +45,26 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
                 <input name="website" tabIndex={-1} autoComplete="off" />
               </label>
             </div>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
               Nombre *
               <input name="contactName" required autoComplete="name" className={field} />
             </label>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
               Negocio (si aplica)
               <input name="businessName" autoComplete="organization" className={field} />
             </label>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
                 WhatsApp *
                 <input name="phone" required type="tel" inputMode="tel" autoComplete="tel" placeholder="998 123 4567" className={field} />
               </label>
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
                 Correo
                 <input name="email" type="email" autoComplete="email" className={field} />
               </label>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
                 ¿Qué te interesa?
                 <select name="serviceInterest" defaultValue="" className={field}>
                   <option value="">Aún no sé</option>
@@ -84,12 +84,12 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
                   </optgroup>
                 </select>
               </label>
-              <label className="grid gap-1 text-sm">
+              <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
                 Fecha aproximada
                 <input name="desiredDate" type="date" className={field} />
               </label>
             </div>
-            <label className="grid gap-1 text-sm">
+            <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
               Cuéntanos un poco más
               <textarea name="message" rows={4} maxLength={1500} className={field} />
             </label>

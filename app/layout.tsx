@@ -1,25 +1,24 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Jost } from "next/font/google";
+import { Anton, Figtree } from "next/font/google";
 import RevealController from "@/components/reveal-controller";
 import "./globals.css";
 
-const display = Cormorant_Garamond({
+const display = Anton({
   subsets: ["latin"],
   variable: "--font-display",
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
+  weight: "400",
 });
 
-const body = Jost({
+const body = Figtree({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["300", "400", "500"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Spiral Focus | El arte de enfocar lo irrepetible",
+  title: "Spiral Focus | Fotografía y producción audiovisual en Cancún y Riviera Maya",
   description:
-    "Firma de fotografía cinematográfica en Cancún y Riviera Maya. Bodas, retratos y momentos de vida con mirada de autor y trato boutique.",
+    "Fotografía y producción audiovisual en Cancún y Riviera Maya para marcas, negocios y personas. Imágenes con identidad, intención y una estética cinematográfica.",
   metadataBase: new URL("https://spiralfocus.mx"),
 };
 

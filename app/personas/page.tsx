@@ -1,8 +1,12 @@
-import Image from "next/image";
+import { splitHeadline } from "@/components/brand-art";
+import { BrandHero } from "@/components/brand-hero";
+import Link from "next/link";
 import { ContactSection, Faq, ProcessSteps } from "@/components/blocks";
+import { Gallery } from "@/components/gallery";
+import { ServicesGrid } from "@/components/sections";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site-shell";
 import { faqPersonas, personas, proceso } from "@/lib/brand";
-import { metaFor } from "@/lib/image-meta";
+import { photosFor, services, toGalleryItems } from "@/lib/portfolio";
 
 const heroSrc = "/img/danny.webp";
 
@@ -17,41 +21,21 @@ export default function PersonasPage() {
       <SiteHeader />
 
       <main>
-        {/* Hero — conservar una etapa */}
-        <section className="relative min-h-[80dvh] overflow-hidden">
-          <Image
-            alt=""
-            blurDataURL={metaFor(heroSrc).blurDataURL}
-            className="sf-photo sf-hero-image object-cover"
-            fill
-            placeholder="blur"
-            priority
-            quality={90}
-            sizes="100vw"
-            src={heroSrc}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--negro)] via-[var(--negro)]/55 to-[var(--negro)]/20" />
-          <div className="sf-hero-in sf-wrap relative z-10 flex min-h-[80dvh] flex-col justify-end pb-16 pt-28">
-            <p className="sf-eyebrow text-[var(--terracota)]">{personas.hero.eyebrow}</p>
-            <div aria-hidden className="sf-rule-dorado mt-5" />
-            <h1 className="sf-display mt-5 max-w-3xl text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.08] text-[var(--crema)]">
-              {personas.hero.title}
-            </h1>
-            <p className="mt-6 max-w-2xl text-[0.9375rem] font-normal leading-relaxed text-[var(--arena)]">{personas.hero.sub}</p>
-            <a className="sf-cta mt-10 w-fit" href="#contacto">
-              {personas.hero.cta}
-            </a>
-          </div>
-        </section>
+        {/* Portada tipográfica con foto enmarcada */}
+        <BrandHero {...splitHeadline(personas.hero.title)} eyebrow={personas.hero.eyebrow} icon="eye" image={heroSrc} sub={personas.hero.sub}>
+          <a className="sf-cta" href="#contacto">
+            {personas.hero.cta}
+          </a>
+        </BrandHero>
 
         {/* Miedos reconocidos + respuesta */}
         <section className="sf-section">
           <div className="sf-wrap">
-            <h2 className="sf-display max-w-2xl text-4xl md:text-5xl">{personas.fearsTitle}</h2>
-            <div className="mt-16 grid gap-x-14 gap-y-14 md:grid-cols-2">
+            <h2 className="max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]">{personas.fearsTitle}</h2>
+            <div className="mt-14 grid gap-5 md:grid-cols-2">
               {personas.fears.map((f) => (
-                <div key={f.fear}>
-                  <p className="sf-quote text-[var(--accent)]">{f.fear}</p>
+                <div className="sf-card" data-reveal key={f.fear}>
+                  <p className="sf-quote font-semibold text-[var(--naranja)]">{f.fear}</p>
                   <p className="mt-4 text-[var(--muted)]">{f.answer}</p>
                 </div>
               ))}
@@ -63,8 +47,30 @@ export default function PersonasPage() {
         <section className="sf-section sf-section-dark">
           <div className="sf-wrap">
             <p className="sf-eyebrow">El proceso</p>
-            <h2 className="sf-display mt-5 max-w-2xl text-4xl">{personas.processNote}</h2>
+            <h2 className="mt-5 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]">{personas.processNote}</h2>
             <ProcessSteps steps={proceso} />
+          </div>
+        </section>
+
+        {/* Trabajo y servicios de esta línea */}
+        <section className="sf-section bg-[var(--surface)]" id="trabajo">
+          <div className="sf-wrap">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="sf-eyebrow">Trabajo</p>
+                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)]">Sesiones que cuentan historias.</h2>
+              </div>
+              <Link className="sf-cta sf-cta-ghost" href="/portafolio?l=personas">
+                Ver más en el portafolio →
+              </Link>
+            </div>
+            <div className="mt-10">
+              <Gallery items={toGalleryItems(photosFor({ line: "personas" }).slice(0, 9))} />
+            </div>
+            <h3 className="mt-20 text-[clamp(1.8rem,4vw,2.6rem)]">Servicios</h3>
+            <div className="mt-8">
+              <ServicesGrid detailed list={services.filter((s) => s.line === "personas")} />
+            </div>
           </div>
         </section>
 
@@ -73,7 +79,7 @@ export default function PersonasPage() {
           <div className="sf-wrap grid gap-16 lg:grid-cols-2">
             <div>
               <p className="sf-eyebrow">Preguntas</p>
-              <h2 className="sf-display mt-5 text-4xl">Lo que suelen preguntarme.</h2>
+              <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">Lo que suelen preguntarme.</h2>
             </div>
             <Faq items={faqPersonas} />
           </div>

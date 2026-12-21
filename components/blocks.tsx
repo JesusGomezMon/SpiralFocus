@@ -16,11 +16,11 @@ export function ProcessSteps({ steps }: { steps: readonly { n: string; title: st
   return (
     <div className="mt-12">
       {steps.map((s) => (
-        <div className="grid gap-4 border-t border-[#3a342f] py-6 md:grid-cols-[4rem_1fr]" key={s.n}>
-          <p className="sf-display text-2xl italic text-[var(--terracota)]">{s.n}</p>
+        <div className="grid gap-4 border-t-2 border-[var(--line)] py-7 md:grid-cols-[5rem_1fr]" key={s.n}>
+          <p className="sf-display sf-num text-4xl">{s.n}</p>
           <div>
-            <h3 className="sf-display text-2xl text-[var(--crema)]">{s.title}</h3>
-            <p className="mt-2 text-[var(--arena)]">{s.desc}</p>
+            <h3 className="text-2xl md:text-[1.7rem]">{s.title}</h3>
+            <p className="mt-2 text-[var(--muted)]">{s.desc}</p>
           </div>
         </div>
       ))}
@@ -31,7 +31,7 @@ export function ProcessSteps({ steps }: { steps: readonly { n: string; title: st
 /** Preguntas frecuentes. */
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   return (
-    <div className="sf-faq divide-y divide-[color-mix(in_srgb,var(--dorado)_22%,transparent)] border-t border-[color-mix(in_srgb,var(--dorado)_22%,transparent)]">
+    <div className="sf-faq divide-y-2 divide-[var(--line)] border-t-2 border-[var(--line)]">
       {items.map((c) => (
         <details className="group py-5" key={c.q}>
           <summary className="cursor-pointer">{c.q}</summary>
@@ -42,7 +42,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
   );
 }
 
-const inputCls = "border border-[#3a342f] bg-transparent p-3 text-sm text-[var(--crema)]";
+const inputCls = "sf-field";
 
 /** Sección de contacto + formulario que llega al CRM. Compartida por las tres rutas. */
 export function ContactSection({
@@ -71,30 +71,30 @@ export function ContactSection({
       <div className="sf-wrap grid gap-12 lg:grid-cols-2">
         <div>
           <p className="sf-eyebrow">{eyebrow}</p>
-          <h2 className="sf-display mt-5 text-4xl text-[var(--crema)] md:text-5xl">{title}</h2>
-          <p className="mt-6 text-[var(--arena)]">{body}</p>
+          <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">{title}</h2>
+          <p className="mt-6 text-[var(--lila)]">{body}</p>
           <a className="sf-cta mt-8" href={waLink(waMessage)} rel="noreferrer" target="_blank">
             {ctaLabel}
           </a>
-          <CtaMicro className="!text-[var(--arena)]" />
-          <p className="mt-4 text-sm text-[var(--arena)]">
+          <CtaMicro className="!text-[var(--lila)]" />
+          <p className="mt-4 text-sm text-[var(--lila)]">
             ¿Prefieres darnos todos los detalles?{" "}
-            <Link className="underline hover:text-[var(--terracota)]" href="/cotiza">
+            <Link className="font-semibold text-[var(--amarillo)] underline" href="/cotiza">
               Pide tu cotización
             </Link>
             .
           </p>
         </div>
         {state.status === "ok" ? (
-          <div className="grid content-center gap-4 border border-[#3a342f] p-6" role="status">
-            <p className="sf-display text-3xl text-[var(--crema)]">Gracias, ya tenemos tu mensaje.</p>
-            <p className="text-[var(--arena)]">Te respondemos personalmente por WhatsApp. Si quieres adelantar la conversación, escríbenos directo.</p>
+          <div className="sf-card grid content-center gap-4" role="status">
+            <p className="sf-display text-3xl">Gracias, ya tenemos tu mensaje.</p>
+            <p className="text-[var(--lila)]">Te respondemos personalmente por WhatsApp. Si quieres adelantar la conversación, escríbenos directo.</p>
             <a className="sf-cta w-fit" href={waLink(waMessage)} rel="noreferrer" target="_blank">
               Abrir WhatsApp
             </a>
           </div>
         ) : (
-          <form action={formAction} className="grid gap-3 border border-[#3a342f] p-6">
+          <form action={formAction} className="sf-card grid gap-3">
             <input name="startedAt" type="hidden" value={startedAt} />
             <input name="origin" type="hidden" value={pathname || "/"} />
             <div aria-hidden className="absolute -left-[9999px]">
@@ -113,7 +113,7 @@ export function ContactSection({
             <input autoComplete="tel" className={inputCls} inputMode="tel" name="phone" placeholder="WhatsApp (10 dígitos)" required type="tel" />
             <input className={inputCls} name="topic" placeholder={topicPlaceholder} required />
             <textarea className={inputCls} maxLength={1500} name="message" placeholder="Cuéntame un poco más" rows={4} />
-            <label className="flex items-start gap-3 text-xs text-[var(--arena)]">
+            <label className="flex items-start gap-3 text-xs text-[var(--lila)]">
               <input className="mt-0.5" name="consent" required type="checkbox" />
               <span>
                 Acepto que Spiral Focus use mis datos para responder, conforme al{" "}

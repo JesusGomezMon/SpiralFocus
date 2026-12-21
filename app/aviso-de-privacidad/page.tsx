@@ -15,11 +15,11 @@ export default function AvisoPrivacidadPage() {
       <main className="sf-section">
         <article className="sf-wrap max-w-3xl space-y-6 text-[var(--text)]">
           <p className="sf-eyebrow">Legal</p>
-          <h1 className="sf-display text-4xl md:text-5xl">Aviso de privacidad</h1>
+          <h1 className="text-[clamp(2.4rem,6vw,4rem)]">Aviso de privacidad</h1>
           <p className="text-sm text-[var(--muted)]">Última actualización: {UPDATED}</p>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Responsable</h2>
+            <h2 className="text-2xl">Responsable</h2>
             <p>
               Jesús Eduardo Gómez Monroy, quien opera la marca Spiral Focus, con domicilio en Cancún, Quintana Roo, México, es responsable del
               tratamiento de tus datos personales. Contacto: <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a>.
@@ -27,7 +27,7 @@ export default function AvisoPrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Datos que recabamos</h2>
+            <h2 className="text-2xl">Datos que recabamos</h2>
             <p>
               Nombre, número de WhatsApp o teléfono, correo electrónico, nombre del negocio y la información que compartas sobre el servicio que
               te interesa (fecha, locación, tipo de sesión o producción). Pueden llegarnos por este sitio, por WhatsApp o por formularios de
@@ -36,7 +36,7 @@ export default function AvisoPrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Para qué los usamos</h2>
+            <h2 className="text-2xl">Para qué los usamos</h2>
             <p>Finalidades necesarias para el servicio que solicitas:</p>
             <ul className="list-disc space-y-1 pl-6">
               <li>Responder tu solicitud y enviarte una cotización.</li>
@@ -51,7 +51,7 @@ export default function AvisoPrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Con quién se comparten</h2>
+            <h2 className="text-2xl">Con quién se comparten</h2>
             <p>
               No vendemos ni rentamos tus datos. Solo los manejan proveedores que nos dan servicios tecnológicos (alojamiento del sitio, base de
               datos y correo) para las finalidades descritas. Fuera de eso, solo los compartiríamos cuando una autoridad competente lo requiera
@@ -60,7 +60,7 @@ export default function AvisoPrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Tus derechos</h2>
+            <h2 className="text-2xl">Tus derechos</h2>
             <p>
               Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso (derechos ARCO), así como revocar tu consentimiento o
               pedir que dejemos de contactarte, escribiendo a <a className="underline" href={`mailto:${EMAIL}`}>{EMAIL}</a> con tu nombre, el
@@ -69,7 +69,7 @@ export default function AvisoPrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="sf-display text-2xl">Cambios a este aviso</h2>
+            <h2 className="text-2xl">Cambios a este aviso</h2>
             <p>Cualquier cambio se publicará en esta página con su fecha de actualización.</p>
           </section>
         </article>
