@@ -3,7 +3,9 @@ import Link from "next/link";
 import { BrandIcon, DecorBlob, DecorSun, MarkLast, Signature } from "@/components/brand-art";
 import { EMAIL, INSTAGRAM, waLink } from "@/lib/brand";
 import { metaFor } from "@/lib/image-meta";
-import { lines, services, type Line, type Service } from "@/lib/portfolio";
+import { route, ui, type Lang } from "@/lib/i18n";
+import { lineInfo, localServices } from "@/lib/localize";
+import { lines, type Line, type Service } from "@/lib/portfolio";
 
 /** Encabezado corto de página interior, con el lenguaje de los carruseles. */
 export function PageIntro({
@@ -26,7 +28,10 @@ export function PageIntro({
         <BrandIcon className="mx-auto" name={icon} />
         <p className="sf-eyebrow mt-5">{kicker}</p>
         <h1 className="mt-4 text-[clamp(2.6rem,6.4vw,4.8rem)]">
-          <span className="sf-tone-violeta">{lead}</span> <span className="sf-tone-naranja"><MarkLast text={em} /></span>
+          {lead && <span className="sf-tone-violeta">{lead} </span>}
+          <span className="sf-tone-naranja">
+            <MarkLast text={em} />
+          </span>
         </h1>
         {sub && <p className="mx-auto mt-6 max-w-2xl text-lg text-[var(--tinta)]">{sub}</p>}
       </div>
@@ -35,11 +40,11 @@ export function PageIntro({
 }
 
 /** Dos accesos grandes con foto: Marcas y negocios / Sesiones personales. */
-export function LineChooser() {
+export function LineChooser({ lang = "es" }: { lang?: Lang }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {(Object.keys(lines) as Line[]).map((key) => {
-        const l = lines[key];
+        const l = lineInfo(lang, key);
         return (
           <Link
             className="group flex flex-col overflow-hidden rounded-[1.75rem] bg-[var(--crema)] text-[var(--tinta)] transition duration-300 [--cta-bg:var(--violeta)] [--cta-fg:var(--crema)] [--heading:var(--violeta)] hover:-translate-y-1.5 hover:shadow-[10px_10px_0_var(--amarillo)]"
@@ -80,13 +85,15 @@ const serviceIcon: Record<string, "camera" | "eye" | "spiral" | "chat"> = {
 };
 
 /** Tarjetas de servicio, cada una con su botón de cotización por WhatsApp. */
-export function ServicesGrid({ list = services, detailed = false }: { list?: Service[]; detailed?: boolean }) {
+export function ServicesGrid({ list, detailed = false, lang = "es" }: { list?: Service[]; detailed?: boolean; lang?: Lang }) {
+  const t = ui[lang];
+  list ??= localServices(lang);
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {list.map((s) => (
         <article className="sf-card flex flex-col" data-reveal id={s.id} key={s.id}>
           <BrandIcon className="!w-12" name={serviceIcon[s.id] ?? "spiral"} />
-          <p className="sf-label mt-4 text-[var(--naranja)]">{lines[s.line].label}</p>
+          <p className="sf-label mt-4 text-[var(--naranja)]">{lineInfo(lang, s.line).label}</p>
           <h3 className="mt-2 text-[1.75rem]">{s.title}</h3>
           <p className="mt-3 text-[var(--muted)]">{s.summary}</p>
           {detailed && (
@@ -101,11 +108,11 @@ export function ServicesGrid({ list = services, detailed = false }: { list?: Ser
           )}
           <div className="mt-auto flex flex-wrap items-center gap-4 pt-6">
             <a className="sf-cta !px-5 !py-2.5" href={waLink(s.wa)} rel="noreferrer" target="_blank">
-              Cotizar
+              {t.cotizar}
             </a>
             {s.category && (
-              <Link className="text-sm font-semibold text-[var(--violeta)] underline decoration-[var(--amarillo)] decoration-2 underline-offset-4" href={`/portafolio?c=${s.category}`}>
-                Ver trabajo
+              <Link className="text-sm font-semibold text-[var(--violeta)] underline decoration-[var(--amarillo)] decoration-2 underline-offset-4" href={route(lang, `/portafolio?c=${s.category}`)}>
+                {t.seeWork}
               </Link>
             )}
           </div>
@@ -116,7 +123,9 @@ export function ServicesGrid({ list = services, detailed = false }: { list?: Ser
 }
 
 /** Cierre de página: contacto siempre a la mano, como la última lámina del carrusel. */
-export function ContactBand({ waMessage = "Hola, quiero cotizar un proyecto con Spiral Focus." }: { waMessage?: string }) {
+export function ContactBand({ waMessage, lang = "es" }: { waMessage?: string; lang?: Lang }) {
+  const t = ui[lang];
+  const c = t.contactBand;
   return (
     <section className="sf-section relative isolate overflow-hidden bg-[var(--surface)]" id="contacto">
       <DecorSun />
@@ -124,18 +133,18 @@ export function ContactBand({ waMessage = "Hola, quiero cotizar un proyecto con 
       <div className="sf-wrap relative z-10 max-w-3xl text-center" data-reveal>
         <BrandIcon className="mx-auto" name="chat" />
         <h2 className="mt-6 text-[clamp(2.4rem,6vw,4rem)]">
-          <span className="sf-tone-violeta block">Hagamos realidad</span>
+          <span className="sf-tone-violeta block">{c.a}</span>
           <span className="sf-tone-naranja block">
-            <MarkLast text="tu próximo proyecto." />
+            <MarkLast text={c.b} />
           </span>
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-[var(--tinta)]">Cuéntame qué tienes en mente y preparemos una propuesta para ti.</p>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-[var(--tinta)]">{c.sub}</p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <a className="sf-cta" href={waLink(waMessage)} rel="noreferrer" target="_blank">
-            Hablar por WhatsApp
+          <a className="sf-cta" href={waLink(waMessage ?? t.waGeneral)} rel="noreferrer" target="_blank">
+            {c.wa}
           </a>
-          <Link className="sf-cta sf-cta-ghost" href="/cotiza">
-            Solicitar cotización
+          <Link className="sf-cta sf-cta-ghost" href={t.quoteHref}>
+            {c.form}
           </Link>
         </div>
         <p className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-[var(--gris)]">
@@ -145,9 +154,9 @@ export function ContactBand({ waMessage = "Hola, quiero cotizar un proyecto con 
           <a className="hover:text-[var(--naranja)]" href={`https://instagram.com/${INSTAGRAM}`} rel="noreferrer" target="_blank">
             Instagram
           </a>
-          <span>Cancún · Riviera Maya</span>
+          <span>{t.location}</span>
         </p>
-        <Signature className="mt-12 text-[var(--violeta)]" motto="Haz que tu primera impresión cuente" />
+        <Signature className="mt-12 text-[var(--violeta)]" motto={c.motto} />
       </div>
     </section>
   );

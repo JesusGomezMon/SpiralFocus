@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { equipmentBalance, quoteTotals, ratio, toE164MX } from "./money";
+import { equipmentBalance, quoteTotals, ratio, toE164Intl, toE164MX } from "./money";
 
 test("cotizaciones: casos conocidos del plan", () => {
   assert.deepEqual(quoteTotals(149900), { subtotalCents: 149900, extrasCents: 0, totalCents: 149900, depositCents: 74950, balanceCents: 74950 });
@@ -31,4 +31,11 @@ test("teléfonos a E.164", () => {
   assert.equal(toE164MX("+52 1 998 123 4567"), "+529981234567");
   assert.equal(toE164MX("529981234567"), "+529981234567");
   assert.equal(toE164MX("12345"), null);
+});
+
+test("teléfono internacional: solo con «+» y de 8 a 15 dígitos", () => {
+  assert.equal(toE164Intl("+1 (555) 123-4567"), "+15551234567");
+  assert.equal(toE164Intl("+44 7700 900123"), "+447700900123");
+  assert.equal(toE164Intl("555 123 4567"), null);
+  assert.equal(toE164Intl("+12345"), null);
 });

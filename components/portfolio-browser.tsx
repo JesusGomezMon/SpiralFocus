@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { langFromPath, route, ui } from "@/lib/i18n";
 import { Gallery, type GalleryItem } from "./gallery";
 
 export type BrowserPhoto = { item: GalleryItem; line: string; category: string; categoryLabel: string };
@@ -13,6 +14,9 @@ type Opt = { id: string; label: string };
  */
 export function PortfolioBrowser({ photos, lines, categories }: { photos: BrowserPhoto[]; lines: Opt[]; categories: (Opt & { line: string })[] }) {
   const params = useSearchParams();
+  const lang = langFromPath(usePathname() || "/");
+  const t = ui[lang].browser;
+  const base = route(lang, "/portafolio");
   const category = categories.find((c) => c.id === params.get("c"));
   const line = category ? category.line : lines.find((l) => l.id === params.get("l"))?.id;
 
@@ -28,17 +32,17 @@ export function PortfolioBrowser({ photos, lines, categories }: { photos: Browse
 
   return (
     <>
-      <nav aria-label="Líneas" className="flex flex-wrap justify-center gap-2">
-        {chip("/portafolio", "Todo", !line)}
-        {lines.map((l) => chip(`/portafolio?l=${l.id}`, l.label, line === l.id))}
+      <nav aria-label={t.lines} className="flex flex-wrap justify-center gap-2">
+        {chip(base, t.all, !line)}
+        {lines.map((l) => chip(`${base}?l=${l.id}`, l.label, line === l.id))}
       </nav>
       {line && (
-        <nav aria-label="Categorías" className="mt-3 flex flex-wrap justify-center gap-2">
-          {lineCats.map((c) => chip(`/portafolio?c=${c.id}`, c.label, category?.id === c.id))}
+        <nav aria-label={t.categories} className="mt-3 flex flex-wrap justify-center gap-2">
+          {lineCats.map((c) => chip(`${base}?c=${c.id}`, c.label, category?.id === c.id))}
         </nav>
       )}
       <p className="mt-8 text-center text-sm text-[var(--muted)]">
-        {items.length} {items.length === 1 ? "fotografía" : "fotografías"} · toca una para verla en grande
+        {items.length} {items.length === 1 ? t.one : t.many} · {t.hint}
       </p>
       <div className="mt-6">
         <Gallery items={items} key={`${line ?? "todo"}-${category?.id ?? ""}`} />

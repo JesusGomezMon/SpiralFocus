@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Cotiza tu sesión o producción | Spiral Focus",
-  description: "Cuéntanos qué quieres mostrar y te respondemos personalmente con una propuesta.",
+  description: "Cuéntame qué quieres mostrar y te respondo personalmente con una propuesta.",
 };
 
 const field = "sf-field";
@@ -28,8 +28,8 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
       <main className="sf-section">
         <div className="sf-wrap max-w-2xl">
           <p className="sf-eyebrow">Cotización</p>
-          <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)]">Cuéntanos qué quieres mostrar</h1>
-          <p className="mt-4 text-[var(--muted)]">Te respondemos personalmente por WhatsApp. Sin compromiso.</p>
+          <h1 className="mt-5 text-[clamp(2.4rem,6vw,4rem)]">Cuéntame qué quieres mostrar</h1>
+          <p className="mt-4 text-[var(--muted)]">Te respondo personalmente por WhatsApp. Sin compromiso.</p>
 
           {error && (
             <p role="alert" className="mt-6 border border-red-300 bg-red-50 p-3 text-sm text-red-900">
@@ -90,7 +90,7 @@ export default async function CotizaPage({ searchParams }: { searchParams: Promi
               </label>
             </div>
             <label className="grid gap-1.5 text-sm font-semibold text-[var(--violeta)]">
-              Cuéntanos un poco más
+              Cuéntame un poco más
               <textarea name="message" rows={4} maxLength={1500} className={field} />
             </label>
             <label className="flex items-start gap-3 text-sm">
