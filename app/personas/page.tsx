@@ -1,8 +1,12 @@
 import { splitHeadline } from "@/components/brand-art";
 import { BrandHero } from "@/components/brand-hero";
+import Link from "next/link";
 import { ContactSection, Faq, ProcessSteps } from "@/components/blocks";
+import { Gallery } from "@/components/gallery";
+import { ServicesGrid } from "@/components/sections";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site-shell";
 import { faqPersonas, personas, proceso } from "@/lib/brand";
+import { photosFor, services, toGalleryItems } from "@/lib/portfolio";
 
 const heroSrc = "/img/danny.webp";
 
@@ -45,6 +49,28 @@ export default function PersonasPage() {
             <p className="sf-eyebrow">El proceso</p>
             <h2 className="mt-5 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]">{personas.processNote}</h2>
             <ProcessSteps steps={proceso} />
+          </div>
+        </section>
+
+        {/* Trabajo y servicios de esta línea */}
+        <section className="sf-section bg-[var(--surface)]" id="trabajo">
+          <div className="sf-wrap">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="sf-eyebrow">Trabajo</p>
+                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)]">Sesiones que cuentan historias.</h2>
+              </div>
+              <Link className="sf-cta sf-cta-ghost" href="/portafolio?l=personas">
+                Ver más en el portafolio →
+              </Link>
+            </div>
+            <div className="mt-10">
+              <Gallery items={toGalleryItems(photosFor({ line: "personas" }).slice(0, 9))} />
+            </div>
+            <h3 className="mt-20 text-[clamp(1.8rem,4vw,2.6rem)]">Servicios</h3>
+            <div className="mt-8">
+              <ServicesGrid detailed list={services.filter((s) => s.line === "personas")} />
+            </div>
           </div>
         </section>
 

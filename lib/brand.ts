@@ -3,6 +3,8 @@ export const EMAIL = "jesusgomezmon@gmail.com";
 export const INSTAGRAM = "spiralfocus_";
 
 /** Línea de firma en el footer. */
+export const WA_GENERAL = "Hola, quiero cotizar un proyecto con Spiral Focus.";
+
 export const tagline = "Imágenes que realmente son tuyas.";
 
 /* ============================================================

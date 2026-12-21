@@ -543,3 +543,60 @@ h3,
 
 .sf-num { color: var(--naranja); }
 .sf-section-dark .sf-num { color: var(--amarillo); }
+
+/* ============ Portafolio: cuadrícula ordenada + visor ============ */
+.sf-grid {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .sf-grid {
+    gap: 0.9rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.sf-grid > * {
+  aspect-ratio: 4 / 5;
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.sf-zoom img {
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.sf-zoom:hover img {
+  transform: scale(1.04);
+}
+
+/* Filtros en píldora */
+.sf-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--line);
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--violeta);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.sf-chip:hover {
+  border-color: var(--violeta);
+}
+
+.sf-chip[aria-current="true"] {
+  background: var(--violeta);
+  border-color: var(--violeta);
+  color: var(--crema);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-zoom:hover img { transform: none; }
+}

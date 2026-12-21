@@ -16,9 +16,9 @@ const body = Figtree({
 });
 
 export const metadata: Metadata = {
-  title: "Spiral Focus | El arte de enfocar lo irrepetible",
+  title: "Spiral Focus | Fotografía y producción audiovisual en Cancún y Riviera Maya",
   description:
-    "Firma de fotografía cinematográfica en Cancún y Riviera Maya. Bodas, retratos y momentos de vida con mirada de autor y trato boutique.",
+    "Fotografía y producción audiovisual en Cancún y Riviera Maya para marcas, negocios y personas. Imágenes con identidad, intención y una estética cinematográfica.",
   metadataBase: new URL("https://spiralfocus.mx"),
 };
 

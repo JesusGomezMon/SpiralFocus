@@ -32,8 +32,8 @@ export function BrandHero({
       <DecorBlob />
       {centered && <CornerLabels />}
       <div
-        className={`sf-wrap relative z-10 grid min-h-[calc(100dvh-5rem)] items-center gap-14 pb-24 pt-16 ${
-          centered ? "" : "lg:grid-cols-[1.15fr_0.85fr]"
+        className={`sf-wrap relative z-10 grid items-center gap-10 pb-20 pt-8 md:min-h-[calc(100dvh-5rem)] md:gap-14 md:pb-24 md:pt-16 ${
+          centered ? "" : "md:grid-cols-[1.1fr_0.9fr]"
         }`}
       >
         <div className={`sf-hero-in ${centered ? "mx-auto max-w-4xl text-center" : ""}`}>
@@ -46,8 +46,8 @@ export function BrandHero({
           {children && <div className={`mt-10 flex flex-wrap gap-3 ${centered ? "justify-center" : ""}`}>{children}</div>}
         </div>
         {image && (
-          <div className="sf-hero-in relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="sf-frame aspect-[4/5] rotate-[1.5deg]">
+          <div className="sf-hero-in relative order-first mx-auto w-full max-w-md md:order-none md:max-w-none">
+            <div className="sf-frame aspect-[4/3] rotate-[1.5deg] md:aspect-[4/5]">
               <Image
                 alt=""
                 blurDataURL={metaFor(image).blurDataURL}

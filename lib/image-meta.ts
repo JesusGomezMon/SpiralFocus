@@ -2,6 +2,11 @@
 export type ImageMeta = { width: number; height: number; blurDataURL: string };
 
 export const imageMeta: Record<string, ImageMeta> = {
+  "/img/popusa.webp": {
+    "width": 1080,
+    "height": 1433,
+    "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADwAQCdASoMABAAA4BaJbACdADcZF7MaGAA/sBVPOf9pLtAfyhGBfFPc4YswsK3XfK6YEn9Q+Fquw2mgFCc2elFNdZnQMtrqZk/vqTEPlZdZps1hB8DIKSNnL65CNw1c2ju7cOK02wR0AAA"
+  },
   "/img/DSC02507.webp": {
     "width": 2800,
     "height": 1867,
