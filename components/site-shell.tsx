@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Signature } from "@/components/brand-art";
 import { LogoLockup, LogoMark } from "@/components/logo";
 import { EMAIL, INSTAGRAM, tagline, waLink } from "@/lib/brand";
 
@@ -25,7 +26,7 @@ export function SiteHeader() {
   return (
     <header
       className={`sticky top-0 z-50 transition-colors ${
-        scrolled ? "border-b border-[var(--line)] bg-[color-mix(in_hsl,var(--bg),transparent_8%)] backdrop-blur-md" : ""
+        scrolled ? "border-b-2 border-[var(--line)] bg-[color-mix(in_srgb,var(--crema)_92%,transparent)] backdrop-blur-md" : "bg-[var(--crema)]"
       }`}
     >
       <div className="sf-wrap flex items-center justify-between gap-4 py-4">
@@ -38,7 +39,7 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-8 md:flex">
           {nav.map((item) => (
             <Link
-              className="sf-label text-[var(--muted)] transition-colors hover:text-[var(--terracota)]"
+              className="sf-label text-[var(--violeta)] transition-colors hover:text-[var(--naranja)]"
               href={item.href}
               key={item.href}
             >
@@ -55,32 +56,40 @@ export function SiteHeader() {
           Hablemos
         </a>
       </div>
+      <nav className="sf-wrap flex justify-between gap-2 pb-3 md:hidden">
+        {nav.map((item) => (
+          <Link className="sf-label text-[var(--violeta)]" href={item.href} key={item.href}>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
 
 export function SiteFooter() {
   return (
-    <footer className="sf-section-dark border-t border-[#3a342f]">
+    <footer className="sf-section-dark !bg-[var(--violeta-hondo)] py-20">
       <div className="sf-wrap text-center">
         <LogoLockup centered className="mx-auto mb-6 text-[var(--crema)]" />
-        <p className="sf-quote mx-auto max-w-xl text-[var(--crema)]">{tagline}</p>
-        <p className="sf-label mt-8 text-[var(--arena)]">Cancún · Riviera Maya · México</p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm text-[var(--arena)]">
-          <a className="hover:text-[var(--terracota)]" href={`https://instagram.com/${INSTAGRAM}`} rel="noreferrer" target="_blank">
+        <p className="sf-display mx-auto max-w-xl text-3xl md:text-4xl">{tagline}</p>
+        <p className="sf-label mt-8 text-[var(--lila)]">Cancún · Riviera Maya · México</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-[var(--lila)]">
+          <a className="hover:text-[var(--amarillo)]" href={`https://instagram.com/${INSTAGRAM}`} rel="noreferrer" target="_blank">
             Instagram
           </a>
-          <a className="hover:text-[var(--terracota)]" href={waLink("Hola, quiero hablar sobre imágenes con Spiral Focus.")} rel="noreferrer" target="_blank">
+          <a className="hover:text-[var(--amarillo)]" href={waLink("Hola, quiero hablar sobre imágenes con Spiral Focus.")} rel="noreferrer" target="_blank">
             WhatsApp
           </a>
-          <a className="hover:text-[var(--terracota)]" href={`mailto:${EMAIL}`}>
+          <a className="hover:text-[var(--amarillo)]" href={`mailto:${EMAIL}`}>
             {EMAIL}
           </a>
         </div>
-        <p className="sf-quote mx-auto mt-12 max-w-xl text-[var(--arena)]">
+        <p className="sf-quote mx-auto mt-12 max-w-xl text-[var(--lila)]">
           &ldquo;¿Esta imagen representa algo verdadero, o solo se ve bonita?&rdquo; Si es lo segundo, no se entrega.
         </p>
-        <p className="sf-label mt-10 text-[var(--arena)]">© 2026 Spiral Focus</p>
+        <Signature className="mt-12 text-[var(--crema)]" />
+        <p className="sf-label mt-10 text-[var(--lila)]">© 2026 Spiral Focus</p>
       </div>
     </footer>
   );
