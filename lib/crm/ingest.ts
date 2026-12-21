@@ -2,6 +2,7 @@ import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { newLeadId } from "./ids";
+import { platformLabel } from "./labels";
 import { mapFieldData, type LeadgenEvent } from "./meta";
 import { toE164MX } from "./money";
 import { adminUrl, notifyInternal } from "./notify";
@@ -15,21 +16,52 @@ async function logError(step: string, message: string, externalId: string | null
   await db.insert(integrationErrors).values({ source: "meta_lead_ads", step, message: message.slice(0, 1000), externalId });
 }
 
-/** Pide el lead completo a la Graph API con el token de página. */
-async function fetchLeadDetails(leadgenId: string) {
+type Graph = { version: string; token: string; base: string };
+
+function graph(): Graph {
   const version = process.env.META_GRAPH_VERSION;
   const token = process.env.META_PAGE_ACCESS_TOKEN;
   if (!version || !token) throw new Error("Faltan META_GRAPH_VERSION o META_PAGE_ACCESS_TOKEN");
-  const base = process.env.META_GRAPH_BASE ?? "https://graph.facebook.com";
-  const url = `${base}/${version}/${encodeURIComponent(leadgenId)}?fields=field_data,created_time,ad_id,adset_id,campaign_name,form_id`;
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(10_000) });
+  return { version, token, base: process.env.META_GRAPH_BASE ?? "https://graph.facebook.com" };
+}
+
+async function graphGet<T>(g: Graph, id: string, fields: string): Promise<T> {
+  const url = `${g.base}/${g.version}/${encodeURIComponent(id)}?fields=${fields}`;
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${g.token}` }, signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`Graph API respondió ${res.status}`);
-  return (await res.json()) as {
+  return (await res.json()) as T;
+}
+
+/** Pide el lead completo a la Graph API con el token de página. */
+async function fetchLeadDetails(leadgenId: string) {
+  const g = graph();
+  const lead = await graphGet<{
     field_data?: unknown;
     ad_id?: string;
     adset_id?: string;
     campaign_name?: string;
-  };
+    form_id?: string;
+    platform?: string;
+  }>(g, leadgenId, "field_data,created_time,ad_id,adset_id,campaign_name,form_id,platform");
+  // Nombres del anuncio, conjunto y formulario: si Meta no los da, el lead se guarda igual.
+  const [names, form] = await Promise.all([
+    graphGet<{ ad_name?: string; adset_name?: string }>(g, leadgenId, "ad_name,adset_name").catch(() => ({}) as { ad_name?: string; adset_name?: string }),
+    lead.form_id ? graphGet<{ name?: string }>(g, lead.form_id, "name").catch(() => ({}) as { name?: string }) : Promise.resolve({} as { name?: string }),
+  ]);
+  return { ...lead, ad_name: names.ad_name, adset_name: names.adset_name, form_name: form.name };
+}
+
+/** Resumen legible de dónde vino el lead, para notas y correos. */
+function adSummary(a: { campaign: string | null; adsetName: string | null; adName: string | null; formName: string | null; platform: string | null }) {
+  return [
+    a.platform ? `Plataforma: ${platformLabel(a.platform)}` : null,
+    `Campaña: ${a.campaign ?? "—"}`,
+    `Conjunto: ${a.adsetName ?? "—"}`,
+    `Anuncio: ${a.adName ?? "—"}`,
+    `Formulario: ${a.formName ?? "—"}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 /** Idempotente: un mismo leadgen_id nunca crea dos leads; un teléfono existente se fusiona como nota. */
@@ -58,6 +90,14 @@ export async function ingestMetaLead(ev: LeadgenEvent): Promise<IngestResult> {
   const campaign = details.campaign_name ?? null;
   const adId = details.ad_id ?? ev.adId;
   const adset = details.adset_id ?? ev.adsetId;
+  const ad = {
+    campaign,
+    adsetName: details.adset_name ?? null,
+    adName: details.ad_name ?? null,
+    formId: details.form_id ?? ev.formId,
+    formName: details.form_name ?? null,
+    platform: details.platform ?? null,
+  };
   const notes = [m.extraNotes, m.phone && !phoneE164 ? `Teléfono no normalizado: ${m.phone}` : null].filter(Boolean).join("\n") || null;
 
   if (phoneE164) {
@@ -67,7 +107,7 @@ export async function ingestMetaLead(ev: LeadgenEvent): Promise<IngestResult> {
       await db.insert(leadEvents).values({
         leadId: existing.id,
         type: "note",
-        note: `Nuevo formulario de Meta Lead Ads (${ev.leadgenId})${campaign ? ` · ${campaign}` : ""}${notes ? `\n${notes}` : ""}`,
+        note: `Nuevo formulario de Meta Lead Ads (${ev.leadgenId})\n${adSummary(ad)}${notes ? `\n${notes}` : ""}`,
         actor: "meta_lead_ads",
       });
       return "merged";
@@ -89,6 +129,11 @@ export async function ingestMetaLead(ev: LeadgenEvent): Promise<IngestResult> {
       campaign,
       adset,
       adId,
+      adName: ad.adName,
+      adsetName: ad.adsetName,
+      formId: ad.formId,
+      formName: ad.formName,
+      platform: ad.platform,
       priority: "media",
       consentStatus: "otorgado",
       consentAt: now,
@@ -108,7 +153,7 @@ export async function ingestMetaLead(ev: LeadgenEvent): Promise<IngestResult> {
   await db.insert(leadEvents).values({ leadId: id, type: "created", toStatus: "nuevo", actor: "meta_lead_ads" });
   await notifyInternal(
     `Nuevo lead de Meta: ${m.businessName ?? m.contactName ?? "sin nombre"}`,
-    `Campaña: ${campaign ?? "—"}\nAbrir: ${adminUrl(`/admin/leads/${id}`)}`,
+    `${adSummary(ad)}\n\nAbrir: ${adminUrl(`/admin/leads/${id}`)}`,
   );
   return "created";
 }
