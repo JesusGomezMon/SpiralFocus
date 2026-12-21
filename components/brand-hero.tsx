@@ -55,7 +55,7 @@ export function BrandHero({
                 fill
                 placeholder="blur"
                 priority
-                quality={90}
+                quality={80}
                 sizes="(max-width: 1024px) 90vw, 40vw"
                 src={image}
               />

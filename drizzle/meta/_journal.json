@@ -15,6 +15,13 @@
       "when": 1797751302930,
       "tag": "0001_sprint3",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797820481219,
+      "tag": "0002_agenda",
+      "breakpoints": true
     }
   ]
 }

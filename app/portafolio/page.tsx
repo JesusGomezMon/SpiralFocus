@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { Gallery } from "@/components/gallery";
+import { PortfolioBrowser, type BrowserPhoto } from "@/components/portfolio-browser";
 import { ContactBand, PageIntro } from "@/components/sections";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site-shell";
-import { categories, categoriesWithPhotos, lines, photosFor, toGalleryItems, type CategoryId, type Line } from "@/lib/portfolio";
+import { categories, categoryLabel, lines, photos, toGalleryItems, type Line } from "@/lib/portfolio";
 
 export const metadata = {
   title: "Portafolio | Spiral Focus",
@@ -11,17 +12,16 @@ export const metadata = {
 
 const lineKeys = Object.keys(lines) as Line[];
 
-export default async function PortafolioPage({ searchParams }: { searchParams: Promise<{ l?: string; c?: string }> }) {
-  const params = await searchParams;
-  const category = categories.find((c) => c.id === params.c)?.id as CategoryId | undefined;
-  const line = (category ? categories.find((c) => c.id === category)!.line : lineKeys.find((l) => l === params.l)) as Line | undefined;
-  const items = toGalleryItems(photosFor({ line, category }), !category);
-
-  const chip = (href: string, label: string, current: boolean) => (
-    <Link aria-current={current ? "true" : undefined} className="sf-chip" href={href} key={href} scroll={false}>
-      {label}
-    </Link>
-  );
+export default function PortafolioPage() {
+  const browserPhotos: BrowserPhoto[] = photos.map((p) => ({
+    item: toGalleryItems([p], false)[0],
+    line: categories.find((c) => c.id === p.category)!.line,
+    category: p.category,
+    categoryLabel: categoryLabel(p.category),
+  }));
+  const lineOpts = lineKeys.map((l) => ({ id: l, label: lines[l].label }));
+  const catOpts = categories.map(({ id, label, line }) => ({ id, label, line }));
+  const fallback = toGalleryItems(photos, true);
 
   return (
     <div className="sf-shell">
@@ -31,21 +31,9 @@ export default async function PortafolioPage({ searchParams }: { searchParams: P
 
         <section className="pb-24">
           <div className="sf-wrap">
-            <nav aria-label="Líneas" className="flex flex-wrap justify-center gap-2">
-              {chip("/portafolio", "Todo", !line)}
-              {lineKeys.map((l) => chip(`/portafolio?l=${l}`, lines[l].label, line === l))}
-            </nav>
-            {line && (
-              <nav aria-label="Categorías" className="mt-3 flex flex-wrap justify-center gap-2">
-                {categoriesWithPhotos(line).map((c) => chip(`/portafolio?c=${c.id}`, c.label, category === c.id))}
-              </nav>
-            )}
-            <p className="mt-8 text-center text-sm text-[var(--muted)]">
-              {items.length} {items.length === 1 ? "fotografía" : "fotografías"} · toca una para verla en grande
-            </p>
-            <div className="mt-6">
-              <Gallery items={items} />
-            </div>
+            <Suspense fallback={<Gallery items={fallback} />}>
+              <PortfolioBrowser categories={catOpts} lines={lineOpts} photos={browserPhotos} />
+            </Suspense>
           </div>
         </section>
       </main>

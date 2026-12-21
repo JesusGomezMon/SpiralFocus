@@ -600,3 +600,85 @@ h3,
 @media (prefers-reduced-motion: reduce) {
   .sf-zoom:hover img { transform: none; }
 }
+
+/* ============ CRM (/admin) ============ */
+/* El CRM usa letra limpia, no los titulares condensados del sitio público. */
+.sf-admin h1,
+.sf-admin h2,
+.sf-admin h3 {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-transform: none;
+  color: inherit;
+}
+
+.sf-admin input,
+.sf-admin select,
+.sf-admin textarea {
+  font-size: max(16px, 0.875rem); /* evita el zoom automático de iOS al escribir */
+}
+
+.sf-scroll-x {
+  scrollbar-width: none;
+}
+
+.sf-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tablas → tarjetas apiladas en celular */
+@media (max-width: 639px) {
+  .sf-rtable thead {
+    display: none;
+  }
+
+  .sf-rtable,
+  .sf-rtable tbody,
+  .sf-rtable tfoot,
+  .sf-rtable tr {
+    display: block;
+    width: 100%;
+  }
+
+  .sf-rtable tr {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #e7e5e4;
+  }
+
+  .sf-rtable td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.15rem 0 !important;
+    text-align: right !important;
+  }
+
+  .sf-rtable td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #78716c;
+  }
+
+  .sf-rtable td:first-child {
+    display: block;
+    padding-bottom: 0.35rem !important;
+    font-size: 1rem;
+    text-align: left !important;
+  }
+
+  .sf-rtable td:first-child::before,
+  .sf-rtable td:empty {
+    display: none;
+  }
+
+  .sf-rtable td[colspan] {
+    display: block;
+    text-align: center !important;
+  }
+}

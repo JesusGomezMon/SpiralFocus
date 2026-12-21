@@ -33,63 +33,63 @@ export const imageMeta: Record<string, ImageMeta> = {
     "blurDataURL": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAADQAQCdASoMAAgAA4BaJZQAAp1euEV+YAD+9c8U7xR2wzN5BSaPUzs2Pqec989067xcAA=="
   },
   "/img/DSC02449.webp": {
-    "width": 2800,
-    "height": 4200,
+    "width": 1600,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoMABIAPu1iqU2ppaQiMAgBMB2JZQAAXAackxEQ/RolCgAA/uwByextJk8y+ae+JbxL0z0EfqONezyUcqk3Dt03CuJQLmkuOs4qUP0AAAA="
   },
   "/img/DSC03960.webp": {
-    "width": 2800,
-    "height": 1867,
+    "width": 2400,
+    "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAAAQAgCdASoMAAgAA4BaJZQCdAEQFWCppImAAP39Pc5yiCMN0BTmsv5Su2G8AIs41QcNAAAA"
   },
   "/img/DSC02599.webp": {
-    "width": 2800,
-    "height": 1867,
+    "width": 2400,
+    "height": 1600,
     "blurDataURL": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADQAQCdASoMAAgAA4BaJZACdADP1rJMEADNo+U4QAwv03lZQcp/9qqpb39b/wAA"
   },
   "/img/danny.webp": {
-    "width": 6014,
-    "height": 4003,
+    "width": 2400,
+    "height": 1597,
     "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAAAQAgCdASoMAAgAA4BaJYgCdAEPDxASu4ZwAP7ph/lmsnb8Q7tdP2fwqoteyttpAuqdIBzljE62FZM+6ARmXYNw6figAA=="
   },
   "/img/DSC02862.webp": {
-    "width": 2800,
-    "height": 4200,
+    "width": 1600,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAABQBACdASoMABIAPu1iqU2ppaOiMAgBMB2JZACdAB6TL8cKJ9qGEQAavWkAAP7vZ5SPgHSFex5UPRFqb1qKI/+9lNTkRHXYzyYAkqUHsel1a5J4cWcOFZDMkVj+8RNNFbmz9nn7hzhpTAAA"
   },
   "/img/DSC02882.webp": {
-    "width": 2800,
-    "height": 4200,
+    "width": 1600,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JaQAAXjm90H/Qcab4pAAA/upC6M2PpBj4LNbY/CCyucHRTkzDUNkbYqVkA+SFIeL8jNAA"
   },
   "/img/DSC03950.webp": {
-    "width": 2483,
-    "height": 3973,
+    "width": 1500,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASoMABMAPu1iqU2ppaQiMAgBMB2JYgCdMoACn2lMzuSBzQAA/gM36CqY4R08Cf58UQsVk6KHpnjFHkh7r1cYl8B7Qg1jA/vba2MaplSO+PGNRXDBji/7/H0AAAA="
   },
   "/img/DSC03978.webp": {
-    "width": 2800,
-    "height": 4200,
+    "width": 1600,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoMABIAPu1kqU4ppaOiMAgBMB2JaQAASlvdXB80u8wAAPrfdfs9ywxLzJh90tXZ2+yMAOIdLmCpRbX9EyoAAAAA"
   },
   "/img/bf03157f-33cc-4174-abea-14a10fada772.webp": {
-    "width": 2560,
-    "height": 1706,
+    "width": 2400,
+    "height": 1599,
     "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAACwAQCdASoMAAgAA4BaJaQAAubHfDlYAP7PX4zTljeemv0xwMX4f0J372bAzvNMlBlg1P2PQUF7JpISiwAAAA=="
   },
   "/img/b3d817f9-5b13-4716-bd60-22df3db0a706.webp": {
-    "width": 2514,
-    "height": 1669,
+    "width": 2400,
+    "height": 1593,
     "blurDataURL": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoMAAgAA4BaJaQAAuXo1ZUDAADLT7EgodQbcEU8f5xsDiwJ8rKnz6aXGBkXqlwAAAA="
   },
   "/img/edificios.webp": {
-    "width": 3024,
-    "height": 4032,
+    "width": 1800,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADQAQCdASoMABAAA4BaJYwC7ADcPMgCAAD+806ElTGnFIoFfAgFHrvh1tXTSUYAO+0e0lOuUNG4Ueh/f38sb4zKjVv4zhgAAAA="
   },
   "/img/estatua.webp": {
-    "width": 1600,
-    "height": 2406,
+    "width": 1596,
+    "height": 2400,
     "blurDataURL": "data:image/webp;base64,UklGRnQAAABXRUJQVlA4IGgAAAAQBACdASoMABIAPu1iqU2ppaQiMAgBMB2JYwCdACK57SpbwJ/HuDE9wAD+8NW4hDRy786lLHn4PMD333kacfd6sGbXM8VC2+tbcAPjgXJ0S2t9bX7xYtwffcZJCEDKAOC6DPwr5jIAAA=="
   },
   "/img/pareja.webp": {

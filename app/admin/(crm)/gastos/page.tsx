@@ -68,7 +68,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
         </form>
       </Card>
       <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="sf-rtable w-full text-left text-sm">
           <thead className="bg-stone-100 text-xs uppercase tracking-wide text-stone-600">
             <tr>
               <th className="px-3 py-2">Folio</th>
@@ -82,10 +82,10 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
           <tbody className="divide-y divide-stone-100">
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="px-3 py-2">{r.id}</td>
-                <td className="px-3 py-2">{formatDate(r.date)}</td>
-                <td className="px-3 py-2">{r.category}</td>
-                <td className="px-3 py-2">
+                <td data-label="Folio" className="px-3 py-2">{r.id}</td>
+                <td data-label="Fecha" className="px-3 py-2">{formatDate(r.date)}</td>
+                <td data-label="Categoría" className="px-3 py-2">{r.category}</td>
+                <td data-label="Proyecto" className="px-3 py-2">
                   {r.projectId ? (
                     <Link href={`/admin/proyectos/${r.projectId}`} className="underline">
                       {r.projectId}
@@ -94,8 +94,8 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
                     "—"
                   )}
                 </td>
-                <td className="px-3 py-2 text-right">{formatMXN(r.amountCents)}</td>
-                <td className="px-3 py-2 text-stone-600">{r.notes ?? "—"}</td>
+                <td data-label="Monto" className="px-3 py-2 text-right">{formatMXN(r.amountCents)}</td>
+                <td data-label="Notas" className="px-3 py-2 text-stone-600">{r.notes ?? "—"}</td>
               </tr>
             ))}
           </tbody>

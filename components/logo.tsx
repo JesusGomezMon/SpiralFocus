@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-const LOGO = "/img/logo.svg";
+// Versión rasterizada (≈5 KB) del logo vectorial de 145 KB; se ve en cada página.
+const LOGO = "/img/logo-mark.webp";
 
 export function LogoMark({ className, priority }: { className?: string; priority?: boolean }) {
   return (
@@ -10,6 +11,7 @@ export function LogoMark({ className, priority }: { className?: string; priority
       height={52}
       priority={priority}
       src={LOGO}
+      unoptimized
       width={52}
     />
   );

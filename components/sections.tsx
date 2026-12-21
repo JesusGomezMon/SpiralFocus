@@ -53,7 +53,7 @@ export function LineChooser() {
                 className="sf-photo"
                 fill
                 placeholder="blur"
-                quality={85}
+                quality={70}
                 sizes="(max-width: 768px) 92vw, 46vw"
                 src={l.cover}
               />

@@ -23,6 +23,6 @@ export async function notifyInternal(subject: string, text: string): Promise<boo
 }
 
 export function adminUrl(path: string): string {
-  const base = process.env.APP_URL ?? "https://spiralfocus.mx";
+  const base = process.env.ADMIN_HOST ? `https://${process.env.ADMIN_HOST.trim()}` : (process.env.APP_URL ?? "https://spiralfocus.mx");
   return `${base.replace(/\/$/, "")}${path}`;
 }

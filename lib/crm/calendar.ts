@@ -72,6 +72,8 @@ export async function upsertSessionEvent(input: {
   adminLink: string;
   slot: SessionSlot | null;
   force?: boolean;
+  /** Texto del evento; por omisión enlaza al proyecto. */
+  description?: string;
 }): Promise<CalendarResult> {
   if (!calendarConfigured()) return { ok: false, reason: "not_configured", message: "Google Calendar no está configurado" };
   if (!input.slot) return { ok: false, reason: "no_date", message: "El proyecto no tiene fecha de sesión" };
@@ -104,7 +106,7 @@ export async function upsertSessionEvent(input: {
       status: "confirmed",
       summary: input.title,
       location: input.location ?? undefined,
-      description: `Proyecto ${input.projectId} en el CRM: ${input.adminLink}`,
+      description: input.description ?? `Proyecto ${input.projectId} en el CRM: ${input.adminLink}`,
       start: allDay ? { date: input.slot.date } : { dateTime: start.toISOString(), timeZone: "America/Cancun" },
       end: allDay ? { date: addDays(input.slot.date, 1) } : { dateTime: end.toISOString(), timeZone: "America/Cancun" },
     };
@@ -119,5 +121,19 @@ export async function upsertSessionEvent(input: {
     return { ok: true, eventId: id, created: false };
   } catch (e) {
     return { ok: false, reason: "error", message: e instanceof Error ? e.message : "Error desconocido" };
+  }
+}
+
+/** Borra un evento (al cancelar una cita). Si ya no existía, cuenta como borrado. */
+export async function deleteCalendarEvent(eventId: string): Promise<{ ok: true } | { ok: false; message: string }> {
+  if (!calendarConfigured()) return { ok: false, message: "Google Calendar no está configurado" };
+  try {
+    const token = await accessToken();
+    const calendarId = encodeURIComponent(process.env.GOOGLE_CALENDAR_ID!);
+    const res = await gfetch(token, `/calendars/${calendarId}/events/${eventId}`, { method: "DELETE" });
+    if (res.ok || res.status === 404 || res.status === 410) return { ok: true };
+    throw new Error(`Calendar (borrar) respondió ${res.status}`);
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Error desconocido" };
   }
 }

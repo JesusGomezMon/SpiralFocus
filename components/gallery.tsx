@@ -62,7 +62,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
             }}
             type="button"
           >
-            <Image alt={item.alt} blurDataURL={item.blurDataURL} className="sf-photo" fill loading="lazy" placeholder="blur" quality={80} sizes={sizes} src={item.src} />
+            <Image alt={item.alt} blurDataURL={item.blurDataURL} className="sf-photo" fill loading="lazy" placeholder="blur" quality={70} sizes={sizes} src={item.src} />
             {item.caption && (
               <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-left text-xs font-medium tracking-wide text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
                 {item.caption}
@@ -97,7 +97,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
               fill
               key={current.src}
               placeholder="blur"
-              quality={88}
+              quality={80}
               sizes="92vw"
               src={current.src}
             />
