@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { todayCancun } from "./dates";
 import { newLeadId } from "./ids";
-import { toE164MX } from "./money";
+import { toE164Intl, toE164MX } from "./money";
 import { adminUrl, notifyInternal } from "./notify";
 import { suggestPriority } from "./priority";
 import { allowHit } from "./rate-limit";
@@ -27,11 +27,23 @@ const formSchema = z.object({
   topic: z.string().trim().max(200).optional(),
   desiredDate: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional(),
   message: z.string().trim().max(1500).optional(),
-  consent: z.literal("on", { error: "Necesitamos tu autorización para contactarte" }),
+  consent: z.literal("on", { error: "Necesito tu autorización para contactarte" }),
   website: z.string().max(0).optional(), // trampa para bots: debe ir vacío
   startedAt: z.coerce.number().optional(),
   origin: z.string().max(40).optional(), // ruta del sitio que envió el formulario
+  lang: z.enum(["es", "en"]).optional(),
 });
+
+/** Mensajes de error del formulario en inglés (/en/contact). */
+const ERRORS_EN: Record<string, string> = {
+  "Escribe tu nombre": "Please enter your name.",
+  "Escribe tu WhatsApp": "Please enter your WhatsApp number.",
+  "Correo inválido": "That email doesn't look right.",
+  "Necesito tu autorización para contactarte": "Please check the box so I can contact you.",
+  "Escribe un WhatsApp de 10 dígitos": "Please enter your WhatsApp number with its country code, e.g. +1 555 123 4567.",
+  "Recibí varias solicitudes seguidas. Escríbeme por WhatsApp y te atiendo.": "I received several requests in a row. Please message me on WhatsApp.",
+  "Revisa los datos": "Please check your details.",
+};
 
 type Outcome = { ok: true } | { ok: false; error: string };
 
@@ -54,10 +66,10 @@ async function ingestPublicRequest(formData: FormData): Promise<Outcome> {
   const d = parsed.data;
   if (d.startedAt && Date.now() - d.startedAt < 2500) return { ok: true }; // envío demasiado rápido = bot
 
-  const phoneE164 = toE164MX(d.phone);
+  const phoneE164 = toE164MX(d.phone) ?? toE164Intl(d.phone);
   if (!phoneE164) return { ok: false, error: "Escribe un WhatsApp de 10 dígitos" };
 
-  const tooMany = { ok: false as const, error: "Recibimos varias solicitudes seguidas. Escríbenos por WhatsApp y te atendemos." };
+  const tooMany = { ok: false as const, error: "Recibí varias solicitudes seguidas. Escríbeme por WhatsApp y te atiendo." };
   if (!(await allowHit("form_ip", await clientIp(), LIMITS.ipPerHour, HOUR))) return tooMany;
   if (!(await allowHit("form_phone", phoneE164, LIMITS.phonePerDay, 24 * HOUR))) return tooMany;
 
@@ -120,5 +132,7 @@ export type ContactFormState = { status: "idle" | "ok" | "error"; error?: string
 /** Formulario de contacto de /, /personas y /empresas (useActionState, sin salir de la página). */
 export async function submitContactForm(_prev: ContactFormState, formData: FormData): Promise<ContactFormState> {
   const r = await ingestPublicRequest(formData);
-  return r.ok ? { status: "ok" } : { status: "error", error: r.error };
+  if (r.ok) return { status: "ok" };
+  const en = formData.get("lang") === "en";
+  return { status: "error", error: en ? (ERRORS_EN[r.error] ?? "Please check your details.") : r.error };
 }

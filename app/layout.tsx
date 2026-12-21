@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Anton, Figtree } from "next/font/google";
 import RevealController from "@/components/reveal-controller";
+import { SiteAnalytics } from "@/components/site-analytics";
 import "./globals.css";
 
 const display = Anton({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <RevealController />
+        <SiteAnalytics />
       </body>
     </html>
   );

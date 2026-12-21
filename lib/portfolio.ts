@@ -157,6 +157,10 @@ export const aboutText = {
 };
 
 /** Convierte fotos del portafolio al formato del visor (con tamaños y desenfoque de carga). */
+export function metaForPhoto(p: PortfolioPhoto) {
+  return metaFor(p.src);
+}
+
 export function toGalleryItems(list: PortfolioPhoto[], withCaption = true) {
   return list.map((p) => {
     const m = metaFor(p.src);

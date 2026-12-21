@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
+import { langFromPath, ui } from "@/lib/i18n";
 
 export type GalleryItem = {
   src: string;
@@ -18,6 +20,7 @@ export type GalleryItem = {
  * las flechas del teclado, deslizando en el celular o con los botones; Esc cierra.
  */
 export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { items: GalleryItem[]; sizes?: string }) {
+  const t = ui[langFromPath(usePathname() || "/")].gallery;
   const [index, setIndex] = useState<number | null>(null);
   const touchX = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -53,7 +56,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
       <div className="sf-grid">
         {items.map((item, i) => (
           <button
-            aria-label={`Ampliar: ${item.alt}`}
+            aria-label={`${t.enlarge}: ${item.alt}`}
             className="sf-zoom group relative block cursor-zoom-in bg-[var(--line)]"
             key={item.src}
             onClick={(e) => {
@@ -74,7 +77,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
 
       {current && index !== null && createPortal(
         <div
-          aria-label="Visor de fotografías"
+          aria-label={t.viewer}
           aria-modal="true"
           className="fixed inset-0 z-[100] flex items-center justify-center bg-[#120c20]/96"
           onClick={close}
@@ -109,7 +112,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
           </p>
 
           <button
-            aria-label="Cerrar"
+            aria-label={t.close}
             className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center text-white/80 hover:text-white"
             onClick={close}
             ref={closeRef}
@@ -122,7 +125,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
           {items.length > 1 && (
             <>
               <button
-                aria-label="Foto anterior"
+                aria-label={t.prev}
                 className="absolute left-2 top-1/2 hidden h-14 w-14 -translate-y-1/2 items-center justify-center text-white/70 hover:text-white sm:flex"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -135,7 +138,7 @@ export function Gallery({ items, sizes = "(max-width: 768px) 50vw, 33vw" }: { it
                 </svg>
               </button>
               <button
-                aria-label="Foto siguiente"
+                aria-label={t.next}
                 className="absolute right-2 top-1/2 hidden h-14 w-14 -translate-y-1/2 items-center justify-center text-white/70 hover:text-white sm:flex"
                 onClick={(e) => {
                   e.stopPropagation();

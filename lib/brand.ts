@@ -1,4 +1,4 @@
-export const WA = "529981225937";
+export const WA = "529982424546"; // WhatsApp Business
 export const EMAIL = "jesusgomezmon@gmail.com";
 export const INSTAGRAM = "spiralfocus_";
 
@@ -299,8 +299,8 @@ export const faqPersonas = [
 
 export const faqEmpresas = [
   { q: "¿En qué se diferencia de usar un banco de imágenes?", a: "Un banco muestra a cualquiera. Esto muestra a tu empresa: tu gente, tu producto, tu forma de trabajar. El cliente distingue una cosa de la otra." },
-  { q: "¿Pueden combinar fotografía con IA?", a: "Sí, cuando tiene sentido. La IA sirve para explorar ideas; la fotografía sirve para demostrar lo que sí existe. Usamos cada una para lo que hace bien." },
-  { q: "¿Trabajan contenido para redes de forma continua?", a: "Sí. Lo vemos según lo que tu marca necesita mostrar y con qué frecuencia." },
+  { q: "¿Puedes combinar fotografía con IA?", a: "Sí, cuando tiene sentido. La IA sirve para explorar ideas; la fotografía sirve para demostrar lo que sí existe. Uso cada una para lo que hace bien." },
+  { q: "¿Trabajas contenido para redes de forma continua?", a: "Sí. Lo vemos según lo que tu marca necesita mostrar y con qué frecuencia." },
 ] as const;
 
 /* ---------- PLACEHOLDERS (material real pendiente — NO fabricar) ---------- */

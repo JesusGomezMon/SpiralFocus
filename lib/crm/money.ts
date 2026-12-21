@@ -29,6 +29,13 @@ export function equipmentBalance(equipmentCents: number, verifiedCashCents: numb
 }
 
 /** Normaliza teléfonos de México a E.164. Devuelve null si no se puede. */
+/** Número internacional escrito con «+» y lada (8 a 15 dígitos), para clientes de fuera de México. */
+export function toE164Intl(raw: string | null | undefined): string | null {
+  if (!raw || !raw.trim().startsWith("+")) return null;
+  const digits = raw.replace(/\D/g, "");
+  return digits.length >= 8 && digits.length <= 15 ? `+${digits}` : null;
+}
+
 export function toE164MX(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const digits = raw.replace(/\D/g, "");
