@@ -1,6 +1,7 @@
 import "server-only";
 import { createSign } from "node:crypto";
 import { eventIdFor, slotRange, type SessionSlot } from "./calendar-slot";
+import { isColorId } from "./calendar-colors";
 import { addDays } from "./dates";
 
 /**
@@ -74,6 +75,8 @@ export async function upsertSessionEvent(input: {
   force?: boolean;
   /** Texto del evento; por omisión enlaza al proyecto. */
   description?: string;
+  /** Color del evento en Google Calendar (1–11). */
+  colorId?: string | null;
 }): Promise<CalendarResult> {
   if (!calendarConfigured()) return { ok: false, reason: "not_configured", message: "Google Calendar no está configurado" };
   if (!input.slot) return { ok: false, reason: "no_date", message: "El proyecto no tiene fecha de sesión" };
@@ -105,6 +108,7 @@ export async function upsertSessionEvent(input: {
       id,
       status: "confirmed",
       summary: input.title,
+      colorId: isColorId(input.colorId) ? input.colorId : undefined,
       location: input.location ?? undefined,
       description: input.description ?? `Proyecto ${input.projectId} en el CRM: ${input.adminLink}`,
       start: allDay ? { date: input.slot.date } : { dateTime: start.toISOString(), timeZone: "America/Cancun" },
@@ -133,6 +137,110 @@ export async function deleteCalendarEvent(eventId: string): Promise<{ ok: true }
     const res = await gfetch(token, `/calendars/${calendarId}/events/${eventId}`, { method: "DELETE" });
     if (res.ok || res.status === 404 || res.status === 410) return { ok: true };
     throw new Error(`Calendar (borrar) respondió ${res.status}`);
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : "Error desconocido" };
+  }
+}
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  /** Día de inicio en Cancún (AAAA-MM-DD). */
+  date: string;
+  /** Último día que ocupa (igual a `date` si es de un solo día). */
+  endDate: string;
+  /** HH:MM en Cancún; null si es de día completo. */
+  time: string | null;
+  endTime: string | null;
+  colorId: string | null;
+  location: string | null;
+  link: string | null;
+};
+
+const CANCUN = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Cancun",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+function cancunParts(iso: string) {
+  const p = Object.fromEntries(CANCUN.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+
+type GFullEvent = GEvent & { end?: { date?: string; dateTime?: string }; colorId?: string; location?: string; htmlLink?: string };
+
+export type ReadableCalendar = { key: string; label: string; id: string; defaultColor: string };
+
+/**
+ * Calendarios que muestra la pestaña Calendario: el del CRM y los que se sumen en GOOGLE_CALENDAR_EXTRA
+ * («Etiqueta|id del calendario|color», separados por coma; p. ej. «Noa|correo@gmail.com|4»).
+ * Cada dueño debe compartir su calendario con la cuenta de servicio («Ver todos los detalles de los eventos»).
+ */
+export function readableCalendars(): ReadableCalendar[] {
+  if (!calendarConfigured()) return [];
+  const list: ReadableCalendar[] = [{ key: "jesus", label: "Jesús", id: process.env.GOOGLE_CALENDAR_ID!, defaultColor: "7" }];
+  for (const raw of (process.env.GOOGLE_CALENDAR_EXTRA ?? "").split(",")) {
+    const [label, id, color] = raw.split("|").map((v) => v.trim());
+    if (!label || !id) continue;
+    const key = label.normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+    if (list.some((c) => c.key === key || c.id === id)) continue;
+    list.push({ key, label, id, defaultColor: isColorId(color) ? color : "4" });
+  }
+  return list;
+}
+
+/** Eventos de un calendario entre dos fechas (AAAA-MM-DD, `to` exclusivo), en hora de Cancún. */
+export async function listCalendarEvents(
+  from: string,
+  to: string,
+  calendar: string = process.env.GOOGLE_CALENDAR_ID ?? "",
+): Promise<{ ok: true; events: CalendarEvent[] } | { ok: false; message: string; notShared?: boolean }> {
+  if (!calendarConfigured()) return { ok: false, message: "Google Calendar no está configurado" };
+  try {
+    const token = await accessToken();
+    const calendarId = encodeURIComponent(calendar);
+    const events: CalendarEvent[] = [];
+    let pageToken: string | undefined;
+    do {
+      const q = new URLSearchParams({
+        timeMin: `${from}T00:00:00-05:00`,
+        timeMax: `${to}T00:00:00-05:00`,
+        singleEvents: "true",
+        orderBy: "startTime",
+        maxResults: "250",
+      });
+      if (pageToken) q.set("pageToken", pageToken);
+      const res = await gfetch(token, `/calendars/${calendarId}/events?${q}`);
+      if (res.status === 404 || res.status === 403) return { ok: false, message: "el calendario no está compartido con el CRM", notShared: true };
+      if (!res.ok) throw new Error(`Calendar (lista) respondió ${res.status}`);
+      const body = (await res.json()) as { items?: GFullEvent[]; nextPageToken?: string };
+      for (const e of body.items ?? []) {
+        if (e.status === "cancelled") continue;
+        const allDay = !!e.start?.date;
+        const start = allDay ? { date: e.start!.date!, time: null } : cancunParts(e.start?.dateTime ?? "");
+        const end = allDay
+          ? { date: addDays(e.end?.date ?? addDays(start.date, 1), -1), time: null }
+          : cancunParts(e.end?.dateTime ?? e.start?.dateTime ?? "");
+        events.push({
+          id: e.id,
+          title: e.summary ?? "(sin título)",
+          date: start.date,
+          endDate: end.date < start.date ? start.date : end.date,
+          time: start.time,
+          endTime: end.time,
+          colorId: e.colorId ?? null,
+          location: e.location ?? null,
+          link: e.htmlLink ?? null,
+        });
+      }
+      pageToken = body.nextPageToken;
+    } while (pageToken && events.length < 1000);
+    return { ok: true, events };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Error desconocido" };
   }

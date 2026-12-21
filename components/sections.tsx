@@ -97,14 +97,21 @@ export function ServicesGrid({ list, detailed = false, lang = "es" }: { list?: S
           <h3 className="mt-2 text-[1.75rem]">{s.title}</h3>
           <p className="mt-3 text-[var(--muted)]">{s.summary}</p>
           {s.prices && s.prices.length > 0 && (
-            <dl className="mt-5 space-y-1 border-l-2 border-[var(--amarillo)] pl-3 text-sm">
-              {s.prices.map((p) => (
-                <div className="flex flex-wrap gap-x-2" key={p.label ?? p.from}>
-                  <dt className="text-[var(--muted)]">{p.label ? `${p.label} · ${t.priceFrom.toLowerCase()}` : t.priceFrom}</dt>
-                  <dd className="font-semibold">{p.from}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="mt-5 rounded-xl bg-[var(--surface)] px-4 py-3">
+              <p className="sf-label text-[var(--naranja)]">{t.priceFrom}</p>
+              {s.prices.length === 1 && !s.prices[0].label ? (
+                <p className="mt-1 text-xl font-bold">{s.prices[0].from}</p>
+              ) : (
+                <dl className="mt-2 space-y-1.5 text-sm">
+                  {s.prices.map((p) => (
+                    <div className="flex items-baseline justify-between gap-3" key={p.label ?? p.from}>
+                      <dt>{p.label}</dt>
+                      <dd className="shrink-0 font-bold">{p.from}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
           )}
           {detailed && (
             <ul className="mt-5 space-y-2 text-sm">

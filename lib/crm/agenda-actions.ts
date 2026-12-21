@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db, schema } from "@/lib/db";
 import { APPOINTMENT_STATUSES } from "@/lib/db/schema";
+import { isColorId } from "./calendar-colors";
 import { calendarConfigured, deleteCalendarEvent, upsertSessionEvent } from "./calendar";
 import { nextSequentialId } from "./ids";
 import { toE164MX } from "./money";
@@ -43,6 +44,10 @@ const schemaCita = z.object({
     .max(2000)
     .transform((v) => (v === "" ? null : v)),
   force: z.string().optional(),
+  color: z
+    .string()
+    .optional()
+    .transform((v) => (isColorId(v) ? v : null)),
 });
 
 function fields(formData: FormData) {
@@ -80,6 +85,7 @@ export async function createAppointment(_prev: AgendaFormState, formData: FormDa
       adminLink: adminUrl("/admin/agenda"),
       slot: { date: d.date, time: d.time, minutes: d.duration },
       force: d.force === "1",
+      colorId: d.color,
       description: [`Cita ${id} en la agenda del CRM: ${adminUrl("/admin/agenda")}`, phone ? `WhatsApp: ${phone}` : "", d.notes ?? ""]
         .filter(Boolean)
         .join("\n"),
@@ -106,6 +112,7 @@ export async function createAppointment(_prev: AgendaFormState, formData: FormDa
     location: d.location,
     notes: d.notes,
     calendarEventId,
+    colorId: d.color,
     createdBy: actor,
   });
   if (d.leadId) {

@@ -1,0 +1,1 @@
+ALTER TABLE `appointments` ADD `color_id` text;

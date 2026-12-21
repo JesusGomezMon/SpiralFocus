@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState } from "react";
 import { createAppointment, type AgendaFormState } from "@/lib/crm/agenda-actions";
+import { DEFAULT_COLOR, EVENT_COLORS } from "@/lib/crm/calendar-colors";
 import { buttonClass, ghostButtonClass, inputClass } from "./ui";
 
 type LeadOption = { id: string; name: string | null; contactName: string; phone: string | null };
@@ -129,6 +130,23 @@ export function AgendaForm({ leads, today }: { leads: LeadOption[]; today: strin
           <input className={inputClass} name="location" placeholder="Ej. Playa Delfines" />
         </label>
       </div>
+
+      <fieldset className="text-sm">
+        <legend className="mb-1 font-medium text-stone-700">Color en el calendario</legend>
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(EVENT_COLORS).map(([id, c]) => (
+            <label className="cursor-pointer" key={id} title={c.name}>
+              <input className="peer sr-only" defaultChecked={id === DEFAULT_COLOR} name="color" type="radio" value={id} />
+              <span
+                aria-hidden
+                className="block size-7 rounded-full ring-offset-2 peer-checked:ring-2 peer-checked:ring-stone-900 peer-focus-visible:ring-2 peer-focus-visible:ring-sky-500"
+                style={{ background: c.hex }}
+              />
+              <span className="sr-only">{c.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <label className="block text-sm">
         <span className="mb-1 block font-medium text-stone-700">Notas</span>
