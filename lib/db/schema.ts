@@ -71,9 +71,15 @@ export const leads = sqliteTable(
     nextFollowupAt: text("next_followup_at"),
     phoneE164: text("phone_e164"),
     source: text("source", { enum: LEAD_SOURCES }).notNull(),
-    campaign: text("campaign"),
-    adset: text("adset"),
+    campaign: text("campaign"), // nombre de la campaña
+    adset: text("adset"), // ID del conjunto de anuncios
     adId: text("ad_id"),
+    // De qué anuncio llegó un lead de Meta (nombres tal como están en el Administrador de anuncios).
+    adName: text("ad_name"),
+    adsetName: text("adset_name"),
+    formId: text("form_id"),
+    formName: text("form_name"),
+    platform: text("platform"), // fb, ig, msg…
     externalId: text("external_id"), // meta_lead_id u otro ID de origen
     desiredDate: text("desired_date"),
     estimatedBudgetCents: integer("estimated_budget_cents"),

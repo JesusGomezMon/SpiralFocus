@@ -23,6 +23,8 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Hay dos layouts raíz (español e inglés): el 404 de rutas inexistentes vive en app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],

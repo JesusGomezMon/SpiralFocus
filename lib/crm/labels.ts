@@ -74,3 +74,7 @@ export const PROJECT_STATUS_LABEL: Record<string, string> = {
   en_revision: "En revisión",
   entregado: "Entregado",
 };
+
+/** Plataforma de Meta donde se llenó el formulario. */
+const PLATFORM_LABEL: Record<string, string> = { fb: "Facebook", ig: "Instagram", msg: "Messenger", an: "Audience Network" };
+export const platformLabel = (p: string | null | undefined) => (p ? (PLATFORM_LABEL[p] ?? p) : null);

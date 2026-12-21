@@ -5,7 +5,7 @@ import { db, schema } from "@/lib/db";
 import { LEAD_STATUSES, PAYMENT_METHODS, PAYMENT_TYPES } from "@/lib/db/schema";
 import { addPayment, changeLeadStatus, createQuote, logLeadActivity, setQuoteStatus, verifyPayment } from "@/lib/crm/actions";
 import { formatDate, formatDateTime } from "@/lib/crm/dates";
-import { SECTOR_LABEL, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE } from "@/lib/crm/labels";
+import { SECTOR_LABEL, SOURCE_LABEL, STATUS_LABEL, STATUS_TONE, platformLabel } from "@/lib/crm/labels";
 import { balanceDue } from "@/lib/crm/finance";
 import { formatMXN } from "@/lib/crm/money";
 import { createProjectFromQuote } from "@/lib/crm/project-actions";
@@ -91,8 +91,23 @@ export default async function LeadPage({
             <dt className="text-stone-500">Origen</dt>
             <dd>
               {SOURCE_LABEL[lead.source]}
-              {lead.campaign ? ` · ${lead.campaign}` : ""}
+              {lead.platform ? ` · ${platformLabel(lead.platform)}` : ""}
+              {lead.source !== "meta_lead_ads" && lead.campaign ? ` · ${lead.campaign}` : ""}
             </dd>
+            {lead.source === "meta_lead_ads" && (
+              <>
+                <dt className="text-stone-500">Campaña</dt>
+                <dd>{lead.campaign ?? "—"}</dd>
+                <dt className="text-stone-500">Conjunto</dt>
+                <dd>{lead.adsetName ?? lead.adset ?? "—"}</dd>
+                <dt className="text-stone-500">Anuncio</dt>
+                <dd>
+                  {lead.adName ?? (lead.adId ? `ID ${lead.adId}` : "Sin anuncio (orgánico o prueba)")}
+                </dd>
+                <dt className="text-stone-500">Formulario</dt>
+                <dd>{lead.formName ?? lead.formId ?? "—"}</dd>
+              </>
+            )}
             <dt className="text-stone-500">Servicio</dt>
             <dd>{lead.serviceInterest ?? "—"}</dd>
             <dt className="text-stone-500">Sector</dt>

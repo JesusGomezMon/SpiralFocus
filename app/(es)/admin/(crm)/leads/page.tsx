@@ -89,7 +89,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
                 <td data-label="Prioridad" className="px-3 py-2 capitalize">{l.priority}</td>
                 <td data-label="Servicio" className="px-3 py-2">{l.serviceInterest ?? "—"}</td>
                 <td data-label="Seguimiento" className="px-3 py-2">{formatDate(l.nextFollowupAt)}</td>
-                <td data-label="Origen" className="px-3 py-2">{SOURCE_LABEL[l.source]}</td>
+                <td data-label="Origen" className="px-3 py-2">
+                  {SOURCE_LABEL[l.source]}
+                  {(l.adName ?? l.campaign) && (
+                    <span className="block text-xs text-stone-500" title={[l.campaign, l.adsetName, l.adName].filter(Boolean).join(" › ")}>
+                      {l.adName ?? l.campaign}
+                    </span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>

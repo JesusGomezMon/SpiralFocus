@@ -29,6 +29,13 @@
       "when": 1797836793686,
       "tag": "0003_appointment_color",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797840653714,
+      "tag": "0004_lead_ad_details",
+      "breakpoints": true
     }
   ]
 }
