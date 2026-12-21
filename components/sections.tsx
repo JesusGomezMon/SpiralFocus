@@ -96,6 +96,16 @@ export function ServicesGrid({ list, detailed = false, lang = "es" }: { list?: S
           <p className="sf-label mt-4 text-[var(--naranja)]">{lineInfo(lang, s.line).label}</p>
           <h3 className="mt-2 text-[1.75rem]">{s.title}</h3>
           <p className="mt-3 text-[var(--muted)]">{s.summary}</p>
+          {s.prices && s.prices.length > 0 && (
+            <dl className="mt-5 space-y-1 border-l-2 border-[var(--amarillo)] pl-3 text-sm">
+              {s.prices.map((p) => (
+                <div className="flex flex-wrap gap-x-2" key={p.label ?? p.from}>
+                  <dt className="text-[var(--muted)]">{p.label ? `${p.label} · ${t.priceFrom.toLowerCase()}` : t.priceFrom}</dt>
+                  <dd className="font-semibold">{p.from}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
           {detailed && (
             <ul className="mt-5 space-y-2 text-sm">
               {s.deliverables.map((d) => (
