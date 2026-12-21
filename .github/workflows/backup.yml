@@ -26,9 +26,9 @@ jobs:
           else
             echo "Faltan TURSO_DATABASE_URL, TURSO_AUTH_TOKEN o BACKUP_PASSPHRASE; no se respalda." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.cfg.outputs.ok == 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.cfg.outputs.ok == 'true'
         with:
           node-version: 22
@@ -41,7 +41,7 @@ jobs:
           npx tsx scripts/backup.ts backup.sql
           openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -in backup.sql -out backup.sql.enc -pass env:BACKUP_PASSPHRASE
           shred -u backup.sql
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.cfg.outputs.ok == 'true'
         with:
           name: turso-backup-${{ github.run_id }}
