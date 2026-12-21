@@ -287,7 +287,8 @@ export const photographer = {
 export const faqInicio = [
   { q: "¿Trabajas con personas o con empresas?", a: "Con ambas, pero distinto. Si es algo tuyo o de tu familia, empieza por la sección de personas; si es para tu marca, por la de empresas." },
   { q: "¿Dónde trabajas?", a: "Cancún y la Riviera Maya, principalmente. Para proyectos fuera de la zona, lo vemos en la conversación." },
-  { q: "¿Cuánto cuesta?", a: "Depende de lo que necesites, y prefiero decírtelo con claridad después de entenderlo, no con una tarifa suelta que no significa nada. En la primera conversación ves números completos, sin sorpresas." },
+  { q: "¿Cuánto cuesta?", a: "Cada servicio para marcas muestra su precio «desde» (por ejemplo, producto desde $800 MXN o retrato corporativo desde $450 MXN). El total exacto depende de lo que necesites y lo ves completo en la cotización, sin sorpresas." },
+  { q: "¿En cuánto tiempo entregas?", a: "De 7 a 15 días, según el tamaño del proyecto. Si lo necesitas antes, la entrega urgente tiene un cargo adicional del 30 %." },
   { q: "¿Cómo empezamos?", a: "Con un mensaje. Me cuentas qué quieres conservar o mostrar, y te respondo yo, en persona." },
 ] as const;
 

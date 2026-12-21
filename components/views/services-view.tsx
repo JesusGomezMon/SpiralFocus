@@ -3,7 +3,7 @@ import { ContactBand, PageIntro, ServicesGrid } from "@/components/sections";
 import { SiteFooter, SiteHeader, WhatsAppFab } from "@/components/site-shell";
 import { faqInicio, inicio, proceso } from "@/lib/brand";
 import { faqEn, procesoEn, procesoIntroEn } from "@/lib/content-en";
-import type { Lang } from "@/lib/i18n";
+import { ui, type Lang } from "@/lib/i18n";
 import { lineInfo, localServices } from "@/lib/localize";
 import { lines, type Line } from "@/lib/portfolio";
 
@@ -28,6 +28,7 @@ const T = {
 
 export function ServicesView({ lang }: { lang: Lang }) {
   const t = T[lang];
+  const u = ui[lang];
   const intro = lang === "es" ? inicio.proceso : procesoIntroEn;
   const all = localServices(lang);
   return (
@@ -47,6 +48,23 @@ export function ServicesView({ lang }: { lang: Lang }) {
             </div>
           </section>
         ))}
+
+        <section className="sf-section !pt-0" id="tiempos">
+          <div className="sf-wrap">
+            <div className="sf-card max-w-3xl" data-reveal>
+              <h2 className="text-[clamp(1.6rem,3.5vw,2.2rem)]">{u.terms.title}</h2>
+              <ul className="mt-5 space-y-2">
+                {u.terms.items.map((it) => (
+                  <li className="flex gap-3" key={it}>
+                    <span aria-hidden className="font-bold text-[var(--naranja)]">✓</span>
+                    <span>{it}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 text-sm text-[var(--muted)]">{u.terms.note}</p>
+            </div>
+          </div>
+        </section>
 
         <section className="sf-section sf-section-dark" id="proceso">
           <div className="sf-wrap">

@@ -42,29 +42,33 @@ export const altsEn: Record<string, string> = {
   "/img/faro.webp": "Lighthouse at sunset by the sea",
 };
 
-export const servicesEn: Record<string, { title: string; summary: string; deliverables: string[]; wa: string }> = {
+export const servicesEn: Record<string, { title: string; summary: string; deliverables: string[]; prices?: { label?: string; from: string }[]; wa: string }> = {
   comercial: {
     title: "Commercial photography",
     summary: "Your business, your team and the way you work, shown as they really are.",
     deliverables: ["Photos of your space and service", "Team portraits", "The details that make your business unique", "Edited files ready for web and social media"],
+    prices: [{ label: "Spaces", from: "$1,400 MXN" }, { label: "Corporate portrait", from: "$450 MXN" }],
     wa: "Hi, I'm interested in commercial photography for my business.",
   },
   producto: {
     title: "Product & food photography",
     summary: "Dishes and products that look delicious and make sense at a glance.",
     deliverables: ["Art direction and basic styling", "Photos for menus, catalogs or online stores", "Versions for social media"],
+    prices: [{ label: "Product", from: "$800 MXN" }, { label: "Food", from: "$1,000 MXN" }],
     wa: "Hi, I'm interested in product or food photography.",
   },
   reels: {
     title: "Reels production",
     summary: "Short vertical video made to stop the scroll and show what you do.",
     deliverables: ["Script and shot list", "Filming and editing", "Formats for Instagram and TikTok"],
+    prices: [{ from: "$400 MXN" }],
     wa: "Hi, I'm interested in reels production for my brand.",
   },
   mensual: {
     title: "Monthly content",
     summary: "A photo and video plan every month so your brand never runs out of material.",
     deliverables: ["A planned monthly shoot", "A bank of the month's photos and videos", "Delivery calendar"],
+    prices: [{ from: "$1,350 MXN per month" }],
     wa: "Hi, I'm interested in a monthly content plan.",
   },
   eventos: {
@@ -118,7 +122,8 @@ export const procesoEn = [
 export const faqEn = [
   { q: "Do you work with people or with businesses?", a: "Both, but differently. Personal and family sessions are about what you want to keep; brand work is about what your business needs to show." },
   { q: "Where do you work?", a: "Mainly Cancun and the Riviera Maya. For projects outside the area, we can talk it through." },
-  { q: "How much does it cost?", a: "It depends on what you need, and I'd rather give you a clear number once I understand it than a loose rate that means nothing. In our first conversation you see complete figures, no surprises." },
+  { q: "How much does it cost?", a: "Each brand service shows its starting price (for example, product photos from $800 MXN or corporate portraits from $450 MXN). The exact total depends on what you need, and you see it in full in your quote, no surprises." },
+  { q: "How long does delivery take?", a: "7 to 15 days, depending on the size of the project. If you need it sooner, rush delivery has a 30% surcharge." },
   { q: "How do we start?", a: "With a message. Tell me what you want to keep or show, and I'll reply myself, personally." },
 ] as const;
 

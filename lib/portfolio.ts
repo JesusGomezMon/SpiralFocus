@@ -89,6 +89,8 @@ export type Service = {
   title: string;
   summary: string;
   deliverables: string[];
+  /** Precios «desde» en MXN: etiqueta opcional (cuando el servicio tiene variantes) y texto del precio. */
+  prices?: { label?: string; from: string }[];
   category?: CategoryId;
   wa: string;
 };
@@ -100,6 +102,7 @@ export const services: Service[] = [
     title: "Fotografía comercial",
     summary: "Tu negocio, tu equipo y tu forma de trabajar, mostrados como realmente son.",
     deliverables: ["Fotografía del espacio y del servicio", "Retratos del equipo", "Detalles que hacen único tu negocio", "Archivos editados listos para web y redes"],
+    prices: [{ label: "Espacios", from: "$1,400 MXN" }, { label: "Retrato corporativo", from: "$450 MXN" }],
     category: "espacios",
     wa: "Hola, me interesa fotografía comercial para mi negocio.",
   },
@@ -109,6 +112,7 @@ export const services: Service[] = [
     title: "Fotografía de producto y gastronomía",
     summary: "Platillos y productos que se antojan y se entienden de un vistazo.",
     deliverables: ["Dirección de arte y estilismo básico", "Fotos para menú, catálogo o tienda en línea", "Versiones para redes sociales"],
+    prices: [{ label: "Producto", from: "$800 MXN" }, { label: "Gastronomía", from: "$1,000 MXN" }],
     category: "gastronomia",
     wa: "Hola, me interesa fotografía de producto o gastronomía.",
   },
@@ -118,6 +122,7 @@ export const services: Service[] = [
     title: "Producción de reels",
     summary: "Video vertical corto, pensado para detener el scroll y mostrar lo que haces.",
     deliverables: ["Guion y plan de tomas", "Grabación y edición", "Formatos para Instagram y TikTok"],
+    prices: [{ from: "$400 MXN" }],
     wa: "Hola, me interesa producción de reels para mi marca.",
   },
   {
@@ -126,6 +131,7 @@ export const services: Service[] = [
     title: "Contenido mensual",
     summary: "Un plan de foto y video cada mes para que tu marca nunca se quede sin material.",
     deliverables: ["Sesión mensual planeada", "Banco de fotos y videos del mes", "Calendario de entregas"],
+    prices: [{ from: "$1,350 MXN al mes" }],
     wa: "Hola, me interesa un plan de contenido mensual.",
   },
   {
