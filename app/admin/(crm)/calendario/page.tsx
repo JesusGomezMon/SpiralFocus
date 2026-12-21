@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getAgenda } from "@/lib/crm/agenda";
-import { calendarConfigured, listCalendarEvents } from "@/lib/crm/calendar";
+import { calendarConfigured, listCalendarEvents, readableCalendars } from "@/lib/crm/calendar";
 import { colorHex, colorText, EVENT_COLORS } from "@/lib/crm/calendar-colors";
 import { addDays, todayCancun } from "@/lib/crm/dates";
 import { requireUser } from "@/lib/crm/session";
@@ -21,6 +21,10 @@ type Ev = {
   external: boolean;
   location: string | null;
   onlyCrm: boolean;
+  /** Calendario de origen (clave de readableCalendars); las citas del CRM cuentan como del principal. */
+  cal: string;
+  /** Etiqueta visible cuando el evento es de otro calendario (p. ej. «Noa»). */
+  who: string | null;
 };
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -50,6 +54,7 @@ function Chip({ e }: { e: Ev }) {
   const style = { background: colorHex(e.colorId), color: colorText(e.colorId) };
   const label = (
     <>
+      {e.who && <span className="mr-1 rounded-sm bg-black/20 px-1 font-semibold">{e.who.charAt(0)}</span>}
       {e.time && <span className="mr-1 font-semibold opacity-90">{e.time}</span>}
       {e.title}
     </>
@@ -67,9 +72,9 @@ function Chip({ e }: { e: Ev }) {
   );
 }
 
-export default async function CalendarioPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+export default async function CalendarioPage({ searchParams }: { searchParams: Promise<{ m?: string; c?: string }> }) {
   await requireUser();
-  const { m } = await searchParams;
+  const { m, c } = await searchParams;
   const today = todayCancun();
   const month = m && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) ? m : today.slice(0, 7);
 
@@ -81,31 +86,39 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
   const weeks = Math.ceil((offset + daysInMonth) / 7);
   const gridEnd = addDays(gridStart, weeks * 7);
 
-  const [google, crm] = await Promise.all([
-    calendarConfigured() ? listCalendarEvents(gridStart, gridEnd) : Promise.resolve(null),
+  const calendars = readableCalendars();
+  const main = calendars[0]?.key ?? "jesus";
+  const filter = calendars.some((k) => k.key === c) ? c! : "todos";
+  const [results, crm] = await Promise.all([
+    Promise.all(calendars.map((k) => listCalendarEvents(gridStart, gridEnd, k.id))),
     getAgenda({ range: { from: gridStart, to: gridEnd }, limit: 500 }),
   ]);
-  const googleOk = google?.ok === true;
+  const mainOk = results[0]?.ok === true;
+  const failed = calendars.map((k, i) => ({ k, r: results[i] })).filter((x) => !x.r.ok);
 
-  const events: Ev[] = [
-    ...(google?.ok
-      ? google.events.map((e) => ({
-          key: `g-${e.id}`,
-          title: e.title,
-          date: e.date,
-          endDate: e.time ? e.date : e.endDate,
-          time: e.time,
-          endTime: e.endTime,
-          colorId: e.colorId ?? "7",
-          href: e.link,
-          external: true,
-          location: e.location,
-          onlyCrm: false,
-        }))
-      : []),
+  const all: Ev[] = [
+    ...calendars.flatMap((k, i) => {
+      const r = results[i];
+      if (!r.ok) return [];
+      return r.events.map((e) => ({
+        key: `g-${k.key}-${e.id}`,
+        title: e.title,
+        date: e.date,
+        endDate: e.time ? e.date : e.endDate,
+        time: e.time,
+        endTime: e.endTime,
+        colorId: e.colorId ?? k.defaultColor,
+        href: e.link,
+        external: true,
+        location: e.location,
+        onlyCrm: false,
+        cal: k.key,
+        who: i === 0 ? null : k.label,
+      }));
+    }),
     // Lo que ya está en Google no se repite; lo demás se muestra con borde punteado.
     ...crm
-      .filter((i) => !(googleOk && i.inCalendar) && i.status !== "cancelada")
+      .filter((i) => !(mainOk && i.inCalendar) && i.status !== "cancelada")
       .map((i) => ({
         key: `c-${i.kind}-${i.id}`,
         title: i.who && !i.title.includes(i.who) ? `${i.title} · ${i.who}` : i.title,
@@ -118,8 +131,20 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
         external: false,
         location: i.location,
         onlyCrm: true,
+        cal: main,
+        who: null,
       })),
   ].sort((a, b) => `${a.date} ${a.time ?? "00:00"}`.localeCompare(`${b.date} ${b.time ?? "00:00"}`));
+  const events = filter === "todos" ? all : all.filter((e) => e.cal === filter);
+  const q = (o: { m?: string; c?: string }) => {
+    const p = new URLSearchParams();
+    const mm = o.m ?? (m ? month : undefined);
+    const cc = o.c ?? filter;
+    if (mm) p.set("m", mm);
+    if (cc !== "todos") p.set("c", cc);
+    const str = p.toString();
+    return `/admin/calendario${str ? `?${str}` : ""}`;
+  };
 
   const onDay = (d: string) => events.filter((e) => e.date <= d && d <= e.endDate);
   const days = Array.from({ length: weeks * 7 }, (_, i) => addDays(gridStart, i));
@@ -135,13 +160,13 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
           <p className="mt-1 text-lg text-stone-600">{cap(MONTH.format(utc(first)))}</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link aria-label="Mes anterior" className={ghostButtonClass} href={`/admin/calendario?m=${shiftMonth(month, -1)}`}>
+          <Link aria-label="Mes anterior" className={ghostButtonClass} href={q({ m: shiftMonth(month, -1) })}>
             ←
           </Link>
-          <Link className={ghostButtonClass} href="/admin/calendario">
+          <Link className={ghostButtonClass} href={filter === "todos" ? "/admin/calendario" : `/admin/calendario?c=${filter}`}>
             Hoy
           </Link>
-          <Link aria-label="Mes siguiente" className={ghostButtonClass} href={`/admin/calendario?m=${shiftMonth(month, 1)}`}>
+          <Link aria-label="Mes siguiente" className={ghostButtonClass} href={q({ m: shiftMonth(month, 1) })}>
             →
           </Link>
           <Link className={buttonClass} href="/admin/agenda">
@@ -158,11 +183,29 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
           Google Calendar no está configurado aquí: solo se ven las citas y sesiones del CRM.
         </p>
       )}
-      {google && !google.ok && (
-        <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" role="alert">
-          No se pudo leer Google Calendar ({google.message}). Se muestran solo las citas y sesiones del CRM.
-        </p>
+      {calendars.length > 1 && (
+        <nav aria-label="Calendarios" className="flex flex-wrap gap-2">
+          {[{ key: "todos", label: "Todos" }, ...calendars].map((k) => (
+            <Link
+              aria-current={filter === k.key ? "page" : undefined}
+              className={`${ghostButtonClass} ${filter === k.key ? "!border-[var(--negro)] font-medium" : ""}`}
+              href={q({ c: k.key })}
+              key={k.key}
+            >
+              {k.label}
+            </Link>
+          ))}
+        </nav>
       )}
+      {failed.map(({ k, r }) => (
+        <p className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900" key={k.key} role="alert">
+          {r.ok
+            ? null
+            : r.notShared
+              ? `No se ve el calendario de ${k.label}: falta compartirlo con el CRM (crm-calendar@spiral-focus-crm.iam.gserviceaccount.com, permiso «Ver todos los detalles de los eventos»).`
+              : `No se pudo leer el calendario de ${k.label} (${r.message}).`}
+        </p>
+      ))}
 
       <div className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
         <div className="grid grid-cols-7 border-b border-stone-200 bg-stone-50 text-center text-xs font-medium text-stone-500">
@@ -216,6 +259,12 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
             {EVENT_COLORS[id as keyof typeof EVENT_COLORS]?.name ?? "Calendario"}
           </span>
         ))}
+        {calendars.slice(1).map((k) => (
+          <span className="flex items-center gap-1.5" key={k.key}>
+            <span className="rounded-sm bg-stone-700 px-1 text-[10px] font-semibold text-white">{k.label.charAt(0)}</span>
+            Evento del calendario de {k.label}
+          </span>
+        ))}
         <span className="flex items-center gap-1.5">
           <span className="size-3 rounded-full bg-stone-300 outline-1 outline-dashed outline-stone-600" />
           Borde punteado: solo está en el CRM, todavía no en Google Calendar
@@ -253,6 +302,7 @@ export default async function CalendarioPage({ searchParams }: { searchParams: P
                         ) : (
                           <span className="font-medium text-stone-900">{e.title}</span>
                         )}
+                        {e.who && <span className="text-stone-500"> · {e.who}</span>}
                         {e.location && <span className="text-stone-500"> · {e.location}</span>}
                       </div>
                     </li>

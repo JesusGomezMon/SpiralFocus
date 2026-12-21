@@ -174,12 +174,36 @@ function cancunParts(iso: string) {
 
 type GFullEvent = GEvent & { end?: { date?: string; dateTime?: string }; colorId?: string; location?: string; htmlLink?: string };
 
-/** Eventos del calendario entre dos fechas (AAAA-MM-DD, `to` exclusivo), en hora de Cancún. */
-export async function listCalendarEvents(from: string, to: string): Promise<{ ok: true; events: CalendarEvent[] } | { ok: false; message: string }> {
+export type ReadableCalendar = { key: string; label: string; id: string; defaultColor: string };
+
+/**
+ * Calendarios que muestra la pestaña Calendario: el del CRM y los que se sumen en GOOGLE_CALENDAR_EXTRA
+ * («Etiqueta|id del calendario|color», separados por coma; p. ej. «Noa|correo@gmail.com|4»).
+ * Cada dueño debe compartir su calendario con la cuenta de servicio («Ver todos los detalles de los eventos»).
+ */
+export function readableCalendars(): ReadableCalendar[] {
+  if (!calendarConfigured()) return [];
+  const list: ReadableCalendar[] = [{ key: "jesus", label: "Jesús", id: process.env.GOOGLE_CALENDAR_ID!, defaultColor: "7" }];
+  for (const raw of (process.env.GOOGLE_CALENDAR_EXTRA ?? "").split(",")) {
+    const [label, id, color] = raw.split("|").map((v) => v.trim());
+    if (!label || !id) continue;
+    const key = label.normalize("NFD").replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+    if (list.some((c) => c.key === key || c.id === id)) continue;
+    list.push({ key, label, id, defaultColor: isColorId(color) ? color : "4" });
+  }
+  return list;
+}
+
+/** Eventos de un calendario entre dos fechas (AAAA-MM-DD, `to` exclusivo), en hora de Cancún. */
+export async function listCalendarEvents(
+  from: string,
+  to: string,
+  calendar: string = process.env.GOOGLE_CALENDAR_ID ?? "",
+): Promise<{ ok: true; events: CalendarEvent[] } | { ok: false; message: string; notShared?: boolean }> {
   if (!calendarConfigured()) return { ok: false, message: "Google Calendar no está configurado" };
   try {
     const token = await accessToken();
-    const calendarId = encodeURIComponent(process.env.GOOGLE_CALENDAR_ID!);
+    const calendarId = encodeURIComponent(calendar);
     const events: CalendarEvent[] = [];
     let pageToken: string | undefined;
     do {
@@ -192,6 +216,7 @@ export async function listCalendarEvents(from: string, to: string): Promise<{ ok
       });
       if (pageToken) q.set("pageToken", pageToken);
       const res = await gfetch(token, `/calendars/${calendarId}/events?${q}`);
+      if (res.status === 404 || res.status === 403) return { ok: false, message: "el calendario no está compartido con el CRM", notShared: true };
       if (!res.ok) throw new Error(`Calendar (lista) respondió ${res.status}`);
       const body = (await res.json()) as { items?: GFullEvent[]; nextPageToken?: string };
       for (const e of body.items ?? []) {
