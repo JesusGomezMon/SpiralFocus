@@ -6,7 +6,7 @@ import { categories, categoriesWithPhotos, lines, photosFor, toGalleryItems, typ
 
 export const metadata = {
   title: "Portafolio | Spiral Focus",
-  description: "Fotografía gastronómica, de producto, espacios, retrato y parejas en Cancún y Riviera Maya.",
+  description: "Fotografía gastronómica, de producto, espacios, eventos, retrato y parejas en Cancún y Riviera Maya.",
 };
 
 const lineKeys = Object.keys(lines) as Line[];

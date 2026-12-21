@@ -28,12 +28,13 @@ export const lines: Record<Line, { label: string; href: string; pitch: string; c
   },
 };
 
-export type CategoryId = "gastronomia" | "producto" | "espacios" | "retrato" | "parejas";
+export type CategoryId = "gastronomia" | "producto" | "espacios" | "eventos" | "retrato" | "parejas";
 
 export const categories: { id: CategoryId; line: Line; label: string }[] = [
   { id: "gastronomia", line: "marcas", label: "Fotografía gastronómica" },
   { id: "producto", line: "marcas", label: "Fotografía de producto" },
   { id: "espacios", line: "marcas", label: "Espacios y turismo" },
+  { id: "eventos", line: "marcas", label: "Cobertura de eventos" },
   { id: "retrato", line: "personas", label: "Retrato cinematográfico" },
   { id: "parejas", line: "personas", label: "Parejas" },
 ];
@@ -47,10 +48,14 @@ export const photos: PortfolioPhoto[] = [
   { src: "/img/cafe-de-olla.webp", alt: "Taza de café de olla con canela sobre mesa de madera", category: "gastronomia", featured: true },
   { src: "/img/pareja.webp", alt: "Retrato de pareja con luz cálida", category: "parejas", featured: true },
   { src: "/img/moto.webp", alt: "Motocicleta deportiva en un taller", category: "producto", featured: true },
-  { src: "/img/DSC02862.webp", alt: "Fachada iluminada de un edificio colonial de noche", category: "espacios", featured: true },
+  { src: "/img/boxeo-accion.webp", alt: "Boxeador lanzando un golpe en el ring, con un camarógrafo en primer plano", category: "eventos", featured: true },
   { src: "/img/popusa.webp", alt: "Pan dulce y jarrito de barro en una mesa", category: "gastronomia", featured: true },
   { src: "/img/danny.webp", alt: "Beso de los novios en la pista de su boda", category: "parejas", featured: true },
   { src: "/img/estatua.webp", alt: "Escultura prehispánica iluminada con luz cálida", category: "producto", featured: true },
+  { src: "/img/boxeo-golpe.webp", alt: "Intercambio de golpes entre dos boxeadores junto a las cuerdas", category: "eventos" },
+  { src: "/img/boxeo-ring.webp", alt: "Ring de box iluminado con el público en primer plano", category: "eventos" },
+  { src: "/img/boxeo-esquina.webp", alt: "Boxeador en su esquina bajo luces verdes del escenario", category: "eventos" },
+  { src: "/img/DSC02862.webp", alt: "Fachada iluminada de un edificio colonial de noche", category: "espacios" },
   { src: "/img/DSC02449.webp", alt: "Hombre sentado en escalones de piedra con un cuenco", category: "retrato" },
   { src: "/img/silla-corte.webp", alt: "Silla de barbero con decoración de autos en la pared", category: "espacios" },
   { src: "/img/carros.webp", alt: "Autos de colección en repisas sobre muro texturizado", category: "producto" },
@@ -129,7 +134,7 @@ export const services: Service[] = [
     title: "Cobertura de eventos",
     summary: "Eventos comerciales y sociales contados con mirada cinematográfica.",
     deliverables: ["Cobertura fotográfica completa", "Selección editada", "Entrega rápida de adelanto para redes"],
-    category: "parejas",
+    category: "eventos",
     wa: "Hola, me interesa la cobertura de un evento.",
   },
   {

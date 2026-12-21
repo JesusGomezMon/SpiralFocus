@@ -2,6 +2,26 @@
 export type ImageMeta = { width: number; height: number; blurDataURL: string };
 
 export const imageMeta: Record<string, ImageMeta> = {
+  "/img/boxeo-accion.webp": {
+    "width": 1600,
+    "height": 1066,
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoMAAgAA4BaJQBOgB6XUEhkYgAA/vDs7kDZH1BBJ1PgAL4h4vJDw+XMZiHBxbNLNphEjJ6kizxrgAAA"
+  },
+  "/img/boxeo-golpe.webp": {
+    "width": 1600,
+    "height": 1066,
+    "blurDataURL": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoMAAgAA4BaJYgCdAELKgC2I4AA/vWY8gqpLVa3U61USoozfD2jwExEKO0WGU8YEAA="
+  },
+  "/img/boxeo-ring.webp": {
+    "width": 1600,
+    "height": 1066,
+    "blurDataURL": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAADwAQCdASoMAAgAA4BaJYwCdAERBdIps4AA/n1qXsuiEgJjO+pdVel7zMMldOrXdqE7+D2ZUpH9xgAA"
+  },
+  "/img/boxeo-esquina.webp": {
+    "width": 1066,
+    "height": 1600,
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAADwAwCdASoMABIAPu1iqU2ppaOiMAgBMB2JZACdAB58ITSKEu0NGrysAM3sur2iHIeN5x1UagyHQee+iHhb2rCJNGrMdi1nJaTs7y0ET8xtlcEvvTIjWByRJDgAAA=="
+  },
   "/img/popusa.webp": {
     "width": 1080,
     "height": 1433,
