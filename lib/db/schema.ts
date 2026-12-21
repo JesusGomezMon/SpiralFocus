@@ -218,6 +218,7 @@ export const appointments = sqliteTable(
     notes: text("notes"),
     status: text("status", { enum: APPOINTMENT_STATUSES }).notNull().default("agendada"),
     calendarEventId: text("calendar_event_id"),
+    colorId: text("color_id"), // color de Google Calendar (1–11)
     createdBy: text("created_by"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

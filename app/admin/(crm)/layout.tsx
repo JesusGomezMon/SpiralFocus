@@ -6,6 +6,7 @@ import { AdminNav } from "../_components/admin-nav";
 const nav = [
   { href: "/admin", label: "Panel", adminOnly: false },
   { href: "/admin/agenda", label: "Agenda", adminOnly: false },
+  { href: "/admin/calendario", label: "Calendario", adminOnly: false },
   { href: "/admin/leads", label: "Leads", adminOnly: false },
   { href: "/admin/proyectos", label: "Proyectos", adminOnly: false },
   { href: "/admin/gastos", label: "Gastos", adminOnly: true },

@@ -47,14 +47,14 @@ export const servicesEn: Record<string, { title: string; summary: string; delive
     title: "Commercial photography",
     summary: "Your business, your team and the way you work, shown as they really are.",
     deliverables: ["Photos of your space and service", "Team portraits", "The details that make your business unique", "Edited files ready for web and social media"],
-    prices: [{ label: "Spaces", from: "$1,400 MXN" }, { label: "Corporate portrait", from: "$450 MXN" }],
+    prices: [{ label: "Interior & space photos", from: "$1,400 MXN" }, { label: "Corporate portrait", from: "$450 MXN" }],
     wa: "Hi, I'm interested in commercial photography for my business.",
   },
   producto: {
     title: "Product & food photography",
     summary: "Dishes and products that look delicious and make sense at a glance.",
     deliverables: ["Art direction and basic styling", "Photos for menus, catalogs or online stores", "Versions for social media"],
-    prices: [{ label: "Product", from: "$800 MXN" }, { label: "Food", from: "$1,000 MXN" }],
+    prices: [{ label: "Product photos", from: "$800 MXN" }, { label: "Food photos", from: "$1,000 MXN" }],
     wa: "Hi, I'm interested in product or food photography.",
   },
   reels: {

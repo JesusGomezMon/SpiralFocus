@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, gte, isNotNull, lt, ne } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lt, ne, type AnyColumn } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { todayCancun } from "./dates";
 
@@ -16,6 +16,8 @@ export type AgendaItem = {
   location: string | null;
   status: string;
   inCalendar: boolean;
+  /** Color elegido al agendar (solo citas). */
+  colorId: string | null;
   href: string | null;
   leadId: string | null;
   phone: string | null;
@@ -25,9 +27,15 @@ export type AgendaItem = {
  * Todo lo agendado en un solo lugar: citas directas de la Agenda y sesiones de proyectos.
  * `past` = antes de hoy (más recientes primero); si no, de hoy en adelante (más próximas primero).
  */
-export async function getAgenda({ past = false, limit = 200 }: { past?: boolean; limit?: number } = {}): Promise<AgendaItem[]> {
+export async function getAgenda({
+  past = false,
+  limit = 200,
+  range,
+}: { past?: boolean; limit?: number; /** Entre dos fechas (AAAA-MM-DD, `to` exclusivo); ignora `past`. */ range?: { from: string; to: string } } = {}): Promise<AgendaItem[]> {
   const today = todayCancun();
-  const dateCond = past ? lt : gte;
+  if (range) past = false;
+  const dateCond = (col: AnyColumn, d: string) =>
+    range ? and(gte(col, range.from), lt(col, range.to)) : past ? lt(col, d) : gte(col, d);
   const order = past ? desc : asc;
 
   const citas = await db
@@ -72,6 +80,7 @@ export async function getAgenda({ past = false, limit = 200 }: { past?: boolean;
       location: c.location,
       status: c.status,
       inCalendar: !!c.calendarEventId,
+      colorId: c.colorId,
       href: c.leadId ? `/admin/leads/${c.leadId}` : null,
       leadId: c.leadId,
       phone: c.phoneE164,
@@ -87,6 +96,7 @@ export async function getAgenda({ past = false, limit = 200 }: { past?: boolean;
       location: s.location,
       status: s.status,
       inCalendar: !!s.calendarEventId,
+      colorId: null,
       href: `/admin/proyectos/${s.id}`,
       leadId: s.leadId,
       phone: s.phone,
