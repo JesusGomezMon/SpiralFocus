@@ -201,6 +201,30 @@ export const projects = sqliteTable(
   (t) => [uniqueIndex("projects_quote_uq").on(t.quoteId), index("projects_renewal_idx").on(t.nextRenewal)],
 );
 
+/** Agenda: sesiones agendadas directo, sin cotización (las de proyectos siguen viviendo en `projects`). */
+export const APPOINTMENT_STATUSES = ["agendada", "realizada", "cancelada"] as const;
+export const appointments = sqliteTable(
+  "appointments",
+  {
+    id: text("id").primaryKey(), // AG-0001
+    title: text("title").notNull(),
+    contactName: text("contact_name"),
+    phoneE164: text("phone_e164"),
+    leadId: text("lead_id").references(() => leads.id, { onDelete: "set null" }),
+    sessionDate: text("session_date").notNull(),
+    sessionTime: text("session_time"), // HH:MM en Cancún; sin hora = día completo
+    durationMinutes: integer("duration_minutes").notNull().default(60),
+    location: text("location"),
+    notes: text("notes"),
+    status: text("status", { enum: APPOINTMENT_STATUSES }).notNull().default("agendada"),
+    calendarEventId: text("calendar_event_id"),
+    createdBy: text("created_by"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("appointments_date_idx").on(t.sessionDate)],
+);
+
 /** W08: ideas de reels, listas de tomas y textos por cliente (se escriben a mano, nada se publica solo). */
 export const IDEA_KINDS = ["reel", "tomas", "texto"] as const;
 export const IDEA_STATUSES = ["idea", "aprobada", "usada", "descartada"] as const;

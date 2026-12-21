@@ -12,7 +12,7 @@ const display = Anton({
 const body = Figtree({
   subsets: ["latin"],
   variable: "--font-body",
-  weight: ["400", "500", "600", "700"],
+  // Sin «weight»: Figtree es variable y llega en un solo archivo en vez de cuatro.
 });
 
 export const metadata: Metadata = {

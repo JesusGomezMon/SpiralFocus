@@ -3,8 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [640, 828, 1080, 1200, 1920, 2400, 2800, 3840],
-    qualities: [90, 100],
+    // Hasta 2048 px de ancho basta para pantallas retina; más solo pesa.
+    deviceSizes: [640, 828, 1080, 1200, 1600, 2048],
+    qualities: [70, 80],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",

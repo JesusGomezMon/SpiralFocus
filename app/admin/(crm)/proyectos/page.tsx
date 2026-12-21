@@ -53,7 +53,7 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
       </nav>
       <p className="text-sm text-stone-500">Un proyecto se crea solo al reservar con anticipo verificado, o desde la cotización en la ficha del lead.</p>
       <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="sf-rtable w-full text-left text-sm">
           <thead className="bg-stone-100 text-xs uppercase tracking-wide text-stone-600">
             <tr>
               <th className="px-3 py-2">Proyecto</th>
@@ -75,27 +75,27 @@ export default async function ProjectsPage({ searchParams }: { searchParams: Pro
             )}
             {rows.map((r) => (
               <tr key={r.id}>
-                <td className="px-3 py-2">
+                <td data-label="Proyecto" className="px-3 py-2">
                   <Link href={`/admin/proyectos/${r.id}`} className="font-medium underline">
                     {r.id}
                   </Link>
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Cliente" className="px-3 py-2">
                   <Link href={`/admin/leads/${r.leadId}`} className="hover:underline">
                     {r.name ?? r.contactName}
                   </Link>
                 </td>
-                <td className="px-3 py-2">{r.packageId}</td>
-                <td className="px-3 py-2">
+                <td data-label="Paquete" className="px-3 py-2">{r.packageId}</td>
+                <td data-label="Sesión" className="px-3 py-2">
                   {formatDate(r.sessionDate)}
                   {r.sessionTime ? ` ${r.sessionTime}` : ""}
                   {r.calendarEventId && <span title="En Google Calendar"> 📅</span>}
                 </td>
-                <td className="px-3 py-2">{formatDate(r.deliveryDue)}</td>
-                <td className="px-3 py-2">
+                <td data-label="Entrega" className="px-3 py-2">{formatDate(r.deliveryDue)}</td>
+                <td data-label="Estado" className="px-3 py-2">
                   <Badge>{PROJECT_STATUS_LABEL[r.status]}</Badge>
                 </td>
-                <td className="px-3 py-2">{formatDate(r.nextRenewal)}</td>
+                <td data-label="Renovación" className="px-3 py-2">{formatDate(r.nextRenewal)}</td>
               </tr>
             ))}
           </tbody>

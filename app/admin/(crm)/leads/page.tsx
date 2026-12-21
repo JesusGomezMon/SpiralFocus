@@ -56,7 +56,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       </form>
 
       <div className="overflow-x-auto rounded-lg border border-stone-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="sf-rtable w-full text-left text-sm">
           <thead className="bg-stone-100 text-xs uppercase tracking-wide text-stone-600">
             <tr>
               <th className="px-3 py-2">Lead</th>
@@ -77,19 +77,19 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             )}
             {rows.map((l) => (
               <tr key={l.id} className="hover:bg-stone-50">
-                <td className="px-3 py-2">
+                <td data-label="Lead" className="px-3 py-2">
                   <Link href={`/admin/leads/${l.id}`} className="font-medium hover:underline">
                     {l.businessName ?? l.contactName}
                   </Link>
                   <div className="text-xs text-stone-500">{l.businessName ? l.contactName : l.phoneE164 ?? l.instagram}</div>
                 </td>
-                <td className="px-3 py-2">
+                <td data-label="Estado" className="px-3 py-2">
                   <Badge tone={STATUS_TONE[l.status]}>{STATUS_LABEL[l.status]}</Badge>
                 </td>
-                <td className="px-3 py-2 capitalize">{l.priority}</td>
-                <td className="px-3 py-2">{l.serviceInterest ?? "—"}</td>
-                <td className="px-3 py-2">{formatDate(l.nextFollowupAt)}</td>
-                <td className="px-3 py-2">{SOURCE_LABEL[l.source]}</td>
+                <td data-label="Prioridad" className="px-3 py-2 capitalize">{l.priority}</td>
+                <td data-label="Servicio" className="px-3 py-2">{l.serviceInterest ?? "—"}</td>
+                <td data-label="Seguimiento" className="px-3 py-2">{formatDate(l.nextFollowupAt)}</td>
+                <td data-label="Origen" className="px-3 py-2">{SOURCE_LABEL[l.source]}</td>
               </tr>
             ))}
           </tbody>
