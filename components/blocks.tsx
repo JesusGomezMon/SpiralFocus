@@ -7,6 +7,7 @@ import { ctaMicro, waLink } from "@/lib/brand";
 import { ctaMicroEn } from "@/lib/content-en";
 import { langFromPath } from "@/lib/i18n";
 import { submitContactForm, type ContactFormState } from "@/lib/crm/public-actions";
+import { Headline } from "@/components/brand-art";
 
 /** Microcopy humano junto a los CTA (sin urgencia artificial). */
 export function CtaMicro({ className = "" }: { className?: string }) {
@@ -111,7 +112,7 @@ export function ContactSection({
       <div className="sf-wrap grid gap-12 lg:grid-cols-2">
         <div>
           <p className="sf-eyebrow">{eyebrow}</p>
-          <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">{title}</h2>
+          <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={title} /></h2>
           <p className="mt-6 text-[var(--lila)]">{body}</p>
           <a className="sf-cta mt-8" href={waLink(waMessage)} rel="noreferrer" target="_blank">
             {ctaLabel}

@@ -10,6 +10,7 @@ import { ui, type Lang } from "@/lib/i18n";
 import { categoryName, galleryItems, lineInfo } from "@/lib/localize";
 import { categories, lines, photos, type Line } from "@/lib/portfolio";
 import { videos } from "@/lib/videos";
+import { Headline } from "@/components/brand-art";
 
 const T = {
   es: { kicker: "Portafolio", lead: "Mi trabajo", em: "en imágenes.", sub: "Elige lo que buscas: así encuentras más rápido el tipo de imágenes que necesitas." },
@@ -45,10 +46,10 @@ export function PortfolioView({ lang }: { lang: Lang }) {
         </section>
 
         {cases.length > 0 && (
-          <section className="sf-section bg-[var(--surface)]">
+          <section className="sf-section sf-section-soft">
             <div className="sf-wrap">
               <p className="sf-eyebrow">{u.cases.eyebrow}</p>
-              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{u.cases.title}</h2>
+              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={u.cases.title} /></h2>
               <div className="mt-10">
                 <CaseCards cases={cases} lang={lang} />
               </div>
@@ -60,7 +61,7 @@ export function PortfolioView({ lang }: { lang: Lang }) {
           <section className="sf-section sf-section-dark">
             <div className="sf-wrap">
               <p className="sf-eyebrow">{u.videos.eyebrow}</p>
-              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{u.videos.title}</h2>
+              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={u.videos.title} /></h2>
               <div className="mt-10">
                 <VideoGrid lang={lang} list={videos} />
               </div>

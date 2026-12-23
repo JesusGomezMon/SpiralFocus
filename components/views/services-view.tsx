@@ -6,6 +6,7 @@ import { faqEn, procesoEn, procesoIntroEn } from "@/lib/content-en";
 import { ui, type Lang } from "@/lib/i18n";
 import { lineInfo, localServices } from "@/lib/localize";
 import { lines, type Line } from "@/lib/portfolio";
+import { Headline } from "@/components/brand-art";
 
 const T = {
   es: {
@@ -69,7 +70,7 @@ export function ServicesView({ lang }: { lang: Lang }) {
         <section className="sf-section sf-section-dark" id="proceso">
           <div className="sf-wrap">
             <p className="sf-eyebrow">{intro.eyebrow}</p>
-            <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]">{intro.title}</h2>
+            <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={intro.title} /></h2>
             <p className="mt-6 max-w-2xl text-[var(--lila)]">{intro.intro}</p>
             <ProcessSteps steps={lang === "es" ? proceso : procesoEn} />
           </div>
@@ -79,7 +80,7 @@ export function ServicesView({ lang }: { lang: Lang }) {
           <div className="sf-wrap grid gap-14 lg:grid-cols-2">
             <div>
               <p className="sf-eyebrow">{t.faqEyebrow}</p>
-              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.4rem)]">{t.faqTitle}</h2>
+              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={t.faqTitle} /></h2>
             </div>
             <Faq items={lang === "es" ? faqInicio : faqEn} />
           </div>

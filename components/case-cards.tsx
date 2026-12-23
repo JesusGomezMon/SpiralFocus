@@ -19,7 +19,7 @@ export function CaseCards({ cases, lang }: { cases: CaseStudy[]; lang: Lang }) {
           key={c.slug}
         >
           <div className="sf-zoom relative aspect-[4/3] overflow-hidden">
-            <Image alt="" blurDataURL={metaFor(c.cover).blurDataURL} className="sf-photo" fill placeholder="blur" quality={70} sizes="(max-width: 768px) 92vw, 46vw" src={c.cover} />
+            <Image alt="" blurDataURL={metaFor(c.cover).blurDataURL} className="sf-photo" fill placeholder="blur" quality={85} sizes="(max-width: 768px) 92vw, 46vw" src={c.cover} />
           </div>
           <div className="p-7">
             <p className="sf-label text-[var(--naranja)]">

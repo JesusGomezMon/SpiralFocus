@@ -48,17 +48,20 @@ export function BrandHero({
         {image && (
           <div className="sf-hero-in relative order-first mx-auto w-full max-w-md md:order-none md:max-w-none">
             <div className="sf-frame aspect-[4/3] rotate-[1.5deg] md:aspect-[4/5]">
-              <Image
-                alt=""
-                blurDataURL={metaFor(image).blurDataURL}
-                className="sf-photo sf-hero-image"
-                fill
-                placeholder="blur"
-                priority
-                quality={80}
-                sizes="(max-width: 1024px) 90vw, 40vw"
-                src={image}
-              />
+              <div className="sf-parallax-photo" data-parallax="-0.07">
+                <Image
+                  alt=""
+                  blurDataURL={metaFor(image).blurDataURL}
+                  className="sf-photo sf-hero-image"
+                  fetchPriority="high"
+                  fill
+                  placeholder="blur"
+                  preload
+                  quality={90}
+                  sizes="(max-width: 768px) 92vw, (max-width: 1280px) 42vw, 540px"
+                  src={image}
+                />
+              </div>
             </div>
           </div>
         )}

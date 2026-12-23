@@ -11,6 +11,7 @@ import { route, ui, type Lang } from "@/lib/i18n";
 import { about, galleryItems } from "@/lib/localize";
 import { photos } from "@/lib/portfolio";
 import { videos } from "@/lib/videos";
+import { Headline } from "@/components/brand-art";
 
 const T = {
   es: {
@@ -66,7 +67,7 @@ export function HomeView({ lang }: { lang: Lang }) {
         <section className="sf-section sf-section-dark" id="lineas">
           <div className="sf-wrap">
             <p className="sf-eyebrow">{t.chooser.eyebrow}</p>
-            <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.6rem)]">{t.chooser.title}</h2>
+            <h2 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={t.chooser.title} /></h2>
             <div className="mt-12">
               <LineChooser lang={lang} />
             </div>
@@ -79,7 +80,7 @@ export function HomeView({ lang }: { lang: Lang }) {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="sf-eyebrow">{t.work.eyebrow}</p>
-                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{t.work.title}</h2>
+                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={t.work.title} /></h2>
               </div>
               <Link className="sf-cta sf-cta-ghost" href={route(lang, "/portafolio")}>
                 {t.work.all}
@@ -96,7 +97,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           <section className="sf-section !pt-0">
             <div className="sf-wrap">
               <p className="sf-eyebrow">{u.cases.eyebrow}</p>
-              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{u.cases.title}</h2>
+              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={u.cases.title} /></h2>
               <div className="mt-10">
                 <CaseCards cases={cases} lang={lang} />
               </div>
@@ -107,7 +108,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           <section className="sf-section sf-section-dark">
             <div className="sf-wrap">
               <p className="sf-eyebrow">{u.videos.eyebrow}</p>
-              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{u.videos.title}</h2>
+              <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={u.videos.title} /></h2>
               <div className="mt-10">
                 <VideoGrid lang={lang} list={videos} />
               </div>
@@ -116,12 +117,12 @@ export function HomeView({ lang }: { lang: Lang }) {
         )}
 
         {/* 04 · Servicios */}
-        <section className="sf-section bg-[var(--surface)]" id="servicios">
+        <section className="sf-section sf-section-soft" id="servicios">
           <div className="sf-wrap">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="sf-eyebrow">{t.services.eyebrow}</p>
-                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]">{t.services.title}</h2>
+                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={t.services.title} /></h2>
               </div>
               <Link className="sf-cta sf-cta-ghost" href={route(lang, "/servicios")}>
                 {t.services.more}
@@ -137,7 +138,7 @@ export function HomeView({ lang }: { lang: Lang }) {
         <section className="sf-section sf-section-dark">
           <div className="sf-wrap max-w-3xl text-center">
             <p className="sf-eyebrow">{t.about.eyebrow}</p>
-            <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)]">{ab.title}</h2>
+            <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={ab.title} /></h2>
             {ab.body.map((p) => (
               <p className="mt-5 text-lg text-[var(--lila)]" key={p}>
                 {p}
@@ -154,7 +155,7 @@ export function HomeView({ lang }: { lang: Lang }) {
           <section className="sf-section">
             <div className="sf-wrap">
               <p className="sf-eyebrow">{t.testimonials.eyebrow}</p>
-              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)]">{t.testimonials.title}</h2>
+              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.6rem)]"><Headline text={t.testimonials.title} /></h2>
               <div className="mt-10 grid gap-5 md:grid-cols-3">
                 {testimonials.map((tm) => (
                   <figure className="sf-card" key={tm.name}>
