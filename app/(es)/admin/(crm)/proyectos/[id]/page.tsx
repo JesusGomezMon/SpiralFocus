@@ -14,6 +14,7 @@ import { projectFinancials } from "@/lib/crm/projects";
 import { requireUser } from "@/lib/crm/session";
 import { IdeasCard } from "../../../_components/ideas-card";
 import { Badge, Card, Field, Notice, Stat, buttonClass, ghostButtonClass, inputClass } from "../../../_components/ui";
+import { FormMemory } from "../../../_components/form-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -58,7 +59,7 @@ export default async function ProjectPage({
               <li key={c}>{c}</li>
             ))}
           </ul>
-          <form action={syncCalendarAction} className="mt-2">
+          <form autoComplete="off" action={syncCalendarAction} className="mt-2">
             <input type="hidden" name="projectId" value={p.id} />
             <input type="hidden" name="force" value="1" />
             <button className={ghostButtonClass}>Crear de todos modos</button>
@@ -86,7 +87,8 @@ export default async function ProjectPage({
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Card title="Producción y entrega">
-            <form key={p.updatedAt.getTime()} action={updateProject} className="grid gap-4 sm:grid-cols-3">
+            <form autoComplete="off" key={p.updatedAt.getTime()} action={updateProject} className="grid gap-4 sm:grid-cols-3">
+              <FormMemory id={`proyecto-${p.id}`} />
               <input type="hidden" name="projectId" value={p.id} />
               <Field label="Fecha de sesión">
                 <input name="sessionDate" type="date" defaultValue={p.sessionDate ?? ""} className={inputClass} />
@@ -175,7 +177,7 @@ export default async function ProjectPage({
                 )}
               </p>
             ) : (
-              <form action={markProjectDelivered}>
+              <form autoComplete="off" action={markProjectDelivered}>
                 <input type="hidden" name="projectId" value={p.id} />
                 <button className={`${buttonClass} w-full`}>Marcar entregado</button>
                 <p className="mt-2 text-xs text-stone-500">Requiere el enlace de entrega guardado. Fija el ingreso entregado.</p>
@@ -197,7 +199,7 @@ export default async function ProjectPage({
                 {lead?.status === "ganado" ? (
                   <Badge tone="bg-emerald-200 text-emerald-950">Ganado</Badge>
                 ) : (
-                  <form action={markLeadWon}>
+                  <form autoComplete="off" action={markLeadWon}>
                     <input type="hidden" name="projectId" value={p.id} />
                     <button className={`${ghostButtonClass} w-full`} disabled={!delivered || due > 0}>
                       Marcar ganado
@@ -214,7 +216,7 @@ export default async function ProjectPage({
             ) : (
               <>
                 <p className="text-sm">{p.calendarEventId ? "Evento sincronizado." : "Sin evento todavía."}</p>
-                <form action={syncCalendarAction} className="mt-3">
+                <form autoComplete="off" action={syncCalendarAction} className="mt-3">
                   <input type="hidden" name="projectId" value={p.id} />
                   <button className={ghostButtonClass} disabled={!p.sessionDate}>
                     {p.calendarEventId ? "Actualizar evento" : "Crear evento"}
@@ -232,7 +234,8 @@ export default async function ProjectPage({
               </p>
               <p className="mt-1 text-xs text-stone-500">El aviso interno llega 7 días antes. Nada se cobra solo.</p>
               {isAdmin && (
-                <form action={createRenewalQuote} className="mt-3">
+                <form autoComplete="off" action={createRenewalQuote} className="mt-3">
+                  <FormMemory id={`renovacion-${p.id}`} />
                   <input type="hidden" name="projectId" value={p.id} />
                   <button className={ghostButtonClass}>Crear cotización de renovación</button>
                 </form>
@@ -261,7 +264,8 @@ export default async function ProjectPage({
                   ))}
                 </ul>
               )}
-              <form action={addExpense} className="mt-3 grid gap-2">
+              <form autoComplete="off" action={addExpense} className="mt-3 grid gap-2">
+                <FormMemory id={`gasto-proyecto-${p.id}`} />
                 <input type="hidden" name="projectId" value={p.id} />
                 <input type="hidden" name="back" value="proyecto" />
                 <input type="hidden" name="date" value={todayCancun()} />

@@ -35,7 +35,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
             <Link href="/admin/leads/nuevo" className="rounded-md bg-[var(--dorado)] px-3 py-1.5 text-sm font-medium text-[var(--negro)]">
               + Lead
             </Link>
-            <form action={signOutAction} className="flex items-center gap-2 text-xs text-stone-400">
+            <form autoComplete="off" action={signOutAction} className="flex items-center gap-2 text-xs text-stone-400">
               <span className="hidden xl:inline">
                 {email}
                 {role === "staff" ? " · colaborador" : ""}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { equipmentBalance, quoteTotals, ratio, toE164Intl, toE164MX } from "./money";
+import { equipmentBalance, phoneProblem, quoteTotals, ratio, toE164Intl, toE164MX } from "./money";
 
 test("cotizaciones: casos conocidos del plan", () => {
   assert.deepEqual(quoteTotals(149900), { subtotalCents: 149900, extrasCents: 0, totalCents: 149900, depositCents: 74950, balanceCents: 74950 });
@@ -38,4 +38,12 @@ test("teléfono internacional: solo con «+» y de 8 a 15 dígitos", () => {
   assert.equal(toE164Intl("+44 7700 900123"), "+447700900123");
   assert.equal(toE164Intl("555 123 4567"), null);
   assert.equal(toE164Intl("+12345"), null);
+});
+
+test("phoneProblem explica qué tiene mal un teléfono", () => {
+  assert.equal(phoneProblem(""), null);
+  assert.equal(phoneProblem("998 123 4567"), null);
+  assert.equal(phoneProblem("+52 998 123 4567"), null);
+  assert.equal(phoneProblem("99812345678"), "El WhatsApp debe tener 10 dígitos (escribiste 11)");
+  assert.equal(phoneProblem("998 123"), "El WhatsApp debe tener 10 dígitos (escribiste 6)");
 });

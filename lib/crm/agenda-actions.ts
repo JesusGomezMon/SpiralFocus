@@ -8,7 +8,7 @@ import { APPOINTMENT_STATUSES } from "@/lib/db/schema";
 import { isColorId } from "./calendar-colors";
 import { calendarConfigured, deleteCalendarEvent, upsertSessionEvent } from "./calendar";
 import { nextSequentialId } from "./ids";
-import { toE164MX } from "./money";
+import { phoneProblem, toE164MX } from "./money";
 import { adminUrl } from "./notify";
 import { requireUser } from "./session";
 
@@ -17,8 +17,9 @@ const { appointments, leads, leadEvents, integrationErrors } = schema;
 export type AgendaFormState =
   | { status: "idle" }
   | { status: "ok"; message: string }
-  | { status: "error"; message: string }
-  | { status: "conflict"; message: string; conflicts: string[] };
+  /** `values` regresa lo escrito para no perderlo; `field` es la casilla que hay que corregir. */
+  | { status: "error"; message: string; field?: string; values: Record<string, string>; seq: number }
+  | { status: "conflict"; message: string; conflicts: string[]; values: Record<string, string>; seq: number };
 
 const optional = z
   .string()
@@ -57,19 +58,24 @@ function fields(formData: FormData) {
 /** Agenda una sesión. Revisa choques en Google Calendar antes de guardar; con «agendar de todos modos» los ignora. */
 export async function createAppointment(_prev: AgendaFormState, formData: FormData): Promise<AgendaFormState> {
   const { email: actor } = await requireUser();
-  const parsed = schemaCita.safeParse(fields(formData));
-  if (!parsed.success) return { status: "error", message: parsed.error.issues[0]?.message ?? "Datos inválidos" };
+  const raw = fields(formData);
+  const fail = (message: string, field?: string): AgendaFormState => ({ status: "error", message, field, values: raw, seq: Date.now() });
+  const parsed = schemaCita.safeParse(raw);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    return fail(issue?.message ?? "Datos inválidos", issue?.path[0] ? String(issue.path[0]) : undefined);
+  }
   const d = parsed.data;
 
   let lead: typeof leads.$inferSelect | undefined;
   if (d.leadId) {
     [lead] = await db.select().from(leads).where(eq(leads.id, d.leadId));
-    if (!lead) return { status: "error", message: "Ese lead ya no existe" };
+    if (!lead) return fail("Ese cliente ya no existe en el CRM", "leadId");
   }
   const contactName = d.contactName ?? lead?.contactName ?? null;
-  if (!contactName && !d.title) return { status: "error", message: "Escribe con quién es la sesión o un título" };
+  if (!contactName && !d.title) return fail("Escribe con quién es la sesión", "contactName");
   const phone = d.phone ? toE164MX(d.phone) : (lead?.phoneE164 ?? null);
-  if (d.phone && !phone) return { status: "error", message: "El WhatsApp debe tener 10 dígitos" };
+  if (d.phone && !phone) return fail(phoneProblem(d.phone) ?? "Revisa el WhatsApp", "phone");
 
   const id = await nextSequentialId(appointments, appointments.id, "AG");
   const title = d.title ?? `Sesión: ${lead?.businessName ?? contactName}`;
@@ -91,7 +97,7 @@ export async function createAppointment(_prev: AgendaFormState, formData: FormDa
         .join("\n"),
     });
     if (r.ok) calendarEventId = r.eventId;
-    else if (r.reason === "conflict") return { status: "conflict", message: r.message, conflicts: r.conflicts ?? [] };
+    else if (r.reason === "conflict") return { status: "conflict", message: r.message, conflicts: r.conflicts ?? [], values: raw, seq: Date.now() };
     else {
       aviso = ` No se pudo poner en Google Calendar (${r.message}).`;
       if (r.reason === "error") {

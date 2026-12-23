@@ -34,7 +34,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-4">
       <h1 className="text-4xl">Leads</h1>
-      <form className="flex flex-wrap items-end gap-2" role="search">
+      <form autoComplete="off" className="flex flex-wrap items-end gap-2" role="search">
         <input name="q" defaultValue={q} placeholder="Buscar nombre, negocio, teléfono o Instagram" className={`${inputClass} max-w-xs`} />
         <select name="status" defaultValue={status ?? ""} className={`${inputClass} w-auto`} aria-label="Estado">
           <option value="">Todos los estados</option>

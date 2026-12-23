@@ -12,6 +12,7 @@ import { createProjectFromQuote } from "@/lib/crm/project-actions";
 import { requireUser } from "@/lib/crm/session";
 import { IdeasCard } from "../../../_components/ideas-card";
 import { Badge, Card, Field, Notice, buttonClass, ghostButtonClass, inputClass } from "../../../_components/ui";
+import { FormMemory } from "../../../_components/form-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -131,7 +132,8 @@ export default async function LeadPage({
 
         <div className="space-y-6 lg:col-span-2">
           <Card title="Registrar contacto o nota">
-            <form action={logLeadActivity} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+            <form autoComplete="off" action={logLeadActivity} className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+              <FormMemory id={`actividad-${lead.id}`} />
               <input type="hidden" name="leadId" value={lead.id} />
               <Field label="Qué pasó">
                 <input name="note" required placeholder="Le envié ideas por WhatsApp…" className={inputClass} />
@@ -151,7 +153,8 @@ export default async function LeadPage({
           </Card>
 
           <Card title="Cambiar estado">
-            <form key={lead.status} action={changeLeadStatus} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+            <form autoComplete="off" key={lead.status} action={changeLeadStatus} className="grid gap-3 sm:grid-cols-[auto_1fr_auto] sm:items-end">
+              <FormMemory id={`estado-${lead.id}`} />
               <input type="hidden" name="leadId" value={lead.id} />
               <Field label="Nuevo estado">
                 <select name="status" defaultValue={lead.status} className={inputClass}>
@@ -190,7 +193,8 @@ export default async function LeadPage({
 
           {isAdmin && (
           <Card title="Cotizaciones y pagos" id="cotizaciones">
-            <form action={createQuote} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-4 sm:items-end">
+            <form autoComplete="off" action={createQuote} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-4 sm:items-end">
+              <FormMemory id={`cotizacion-${lead.id}`} />
               <input type="hidden" name="leadId" value={lead.id} />
               <Field label="Paquete">
                 <select name="packageId" defaultValue={lead.serviceInterest ?? ""} required className={inputClass}>
@@ -237,7 +241,7 @@ export default async function LeadPage({
                       </div>
                       <div className="flex gap-2">
                         {(QUOTE_NEXT[q.status] ?? []).map((n) => (
-                          <form key={n.status} action={setQuoteStatus}>
+                          <form autoComplete="off" key={n.status} action={setQuoteStatus}>
                             <input type="hidden" name="quoteId" value={q.id} />
                             <input type="hidden" name="status" value={n.status} />
                             <button className={ghostButtonClass}>{n.label}</button>
@@ -262,7 +266,7 @@ export default async function LeadPage({
                             {p.verified ? (
                               <Badge tone="bg-emerald-100 text-emerald-900">Verificado</Badge>
                             ) : (
-                              <form action={verifyPayment}>
+                              <form autoComplete="off" action={verifyPayment}>
                                 <input type="hidden" name="paymentId" value={p.id} />
                                 <button className={ghostButtonClass}>Verificar</button>
                               </form>
@@ -279,14 +283,14 @@ export default async function LeadPage({
                         </Link>
                       ) : (
                         (q.status === "aceptada" || hasDeposit) && (
-                          <form action={createProjectFromQuote}>
+                          <form autoComplete="off" action={createProjectFromQuote}>
                             <input type="hidden" name="quoteId" value={q.id} />
                             <button className={ghostButtonClass}>Crear proyecto</button>
                           </form>
                         )
                       )}
                       {hasDeposit && due > 0 && (
-                        <form action={addPayment}>
+                        <form autoComplete="off" action={addPayment}>
                           <input type="hidden" name="quoteId" value={q.id} />
                           <input type="hidden" name="type" value="saldo" />
                           <input type="hidden" name="method" value="transferencia" />
@@ -297,7 +301,8 @@ export default async function LeadPage({
                     </div>
 
                     {["aprobada", "enviada", "aceptada"].includes(q.status) && (
-                      <form key={`${q.id}-${qPayments.length}-${paid}`} action={addPayment} className="mt-3 grid gap-2 sm:grid-cols-5 sm:items-end">
+                      <form autoComplete="off" key={`${q.id}-${qPayments.length}-${paid}`} action={addPayment} className="mt-3 grid gap-2 sm:grid-cols-5 sm:items-end">
+                        <FormMemory id={`pago-${q.id}`} />
                         <input type="hidden" name="quoteId" value={q.id} />
                         <select name="type" aria-label="Tipo" defaultValue={hasDeposit ? "saldo" : "anticipo"} className={inputClass}>
                           {PAYMENT_TYPES.map((t) => (
