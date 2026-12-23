@@ -4,6 +4,7 @@ import { photographer, principles } from "@/lib/brand";
 import { photographerEn, principlesEn } from "@/lib/content-en";
 import type { Lang } from "@/lib/i18n";
 import { about } from "@/lib/localize";
+import { Headline } from "@/components/brand-art";
 
 // PENDIENTE: retrato profesional de Jesús (trabajando o editorial). Va en la columna izquierda cuando exista.
 export function AboutView({ lang }: { lang: Lang }) {
@@ -26,7 +27,7 @@ export function AboutView({ lang }: { lang: Lang }) {
           <div className="sf-wrap grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="sf-eyebrow">{ph.eyebrow}</p>
-              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.4rem)]">{ph.title}</h2>
+              <h2 className="mt-4 text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={ph.title} /></h2>
               <div className="mt-6 space-y-5 text-[var(--lila)]">
                 {ph.body.map((p) => (
                   <p key={p}>{p}</p>

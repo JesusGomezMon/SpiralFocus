@@ -58,7 +58,7 @@ export function LineChooser({ lang = "es" }: { lang?: Lang }) {
                 className="sf-photo"
                 fill
                 placeholder="blur"
-                quality={70}
+                quality={85}
                 sizes="(max-width: 768px) 92vw, 46vw"
                 src={l.cover}
               />
@@ -144,7 +144,7 @@ export function ContactBand({ waMessage, lang = "es" }: { waMessage?: string; la
   const t = ui[lang];
   const c = t.contactBand;
   return (
-    <section className="sf-section relative isolate overflow-hidden bg-[var(--surface)]" id="contacto">
+    <section className="sf-section sf-section-soft relative isolate overflow-hidden" id="contacto">
       <DecorSun />
       <DecorBlob />
       <div className="sf-wrap relative z-10 max-w-3xl text-center" data-reveal>

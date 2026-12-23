@@ -28,9 +28,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
-    // Hasta 2048 px de ancho basta para pantallas retina; más solo pesa.
-    deviceSizes: [640, 828, 1080, 1200, 1600, 2048],
-    qualities: [70, 80],
+    // Hasta 2560 px para que las fotos se vean nítidas en pantallas retina grandes y en la vista ampliada.
+    deviceSizes: [640, 828, 1080, 1200, 1600, 2048, 2560],
+    // 85 en cuadrículas y 90 en portada y vista ampliada: con menos se notan artefactos en un portafolio.
+    qualities: [85, 90],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",

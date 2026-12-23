@@ -1,4 +1,4 @@
-import { splitHeadline } from "@/components/brand-art";
+import { splitHeadline, Headline } from "@/components/brand-art";
 import { BrandHero } from "@/components/brand-hero";
 import Link from "next/link";
 import { ContactSection, Faq, ProcessSteps } from "@/components/blocks";
@@ -32,7 +32,7 @@ export default function EmpresasPage() {
         <section className="sf-section">
           <div className="sf-wrap max-w-3xl">
             <p className="sf-eyebrow">{empresas.problem.eyebrow}</p>
-            <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">{empresas.problem.title}</h2>
+            <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={empresas.problem.title} /></h2>
             <p className="mt-6 text-[var(--muted)]">{empresas.problem.body}</p>
           </div>
         </section>
@@ -67,18 +67,18 @@ export default function EmpresasPage() {
         <section className="sf-section sf-section-dark">
           <div className="sf-wrap">
             <p className="sf-eyebrow">{empresas.procesoIntro.eyebrow}</p>
-            <h2 className="mt-5 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]">{empresas.procesoIntro.title}</h2>
+            <h2 className="mt-5 max-w-3xl text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text={empresas.procesoIntro.title} /></h2>
             <ProcessSteps steps={empresas.proceso} />
           </div>
         </section>
 
         {/* Trabajo y servicios de esta línea */}
-        <section className="sf-section bg-[var(--surface)]" id="trabajo">
+        <section className="sf-section sf-section-soft" id="trabajo">
           <div className="sf-wrap">
             <div className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="sf-eyebrow">Trabajo</p>
-                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)]">Negocios que se ven como son.</h2>
+                <h2 className="mt-4 max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text="Negocios que se ven como son." /></h2>
               </div>
               <Link className="sf-cta sf-cta-ghost" href="/portafolio?l=marcas">
                 Ver más en el portafolio →
@@ -99,7 +99,7 @@ export default function EmpresasPage() {
           <div className="sf-wrap grid gap-16 lg:grid-cols-2">
             <div>
               <p className="sf-eyebrow">Preguntas</p>
-              <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]">Lo que suelen preguntar las marcas.</h2>
+              <h2 className="mt-5 text-[clamp(2.2rem,5vw,3.4rem)]"><Headline text="Lo que suelen preguntar las marcas." /></h2>
             </div>
             <Faq items={faqEmpresas} />
           </div>

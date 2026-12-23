@@ -28,28 +28,70 @@ export function MarkLast({ text }: { text: string }) {
   );
 }
 
-/** Sol amarillo con arco morado (esquina superior izquierda). */
+/**
+ * Constelación de esquina superior izquierda: un círculo amarillo grande, un aro naranja, un punto morado
+ * y un arco punteado (un trozo de espiral). Cada pieza flota a su ritmo y el conjunto se mueve un poco
+ * más lento que la página al hacer scroll, para dar profundidad.
+ */
 export function DecorSun({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden className={`sf-decor sf-decor-sun ${className}`} fill="none" viewBox="0 0 300 300">
-      <circle cx="140" cy="140" fill="var(--amarillo)" r="120" />
-      <path d="M40 290 C 120 280, 260 230, 290 40" stroke="var(--violeta)" strokeLinecap="round" strokeWidth="3" />
+    <svg aria-hidden className={`sf-decor sf-decor-sun ${className}`} data-parallax="0.18" fill="none" viewBox="0 0 300 300">
+      <g className="sf-float sf-float-a">
+        <circle cx="128" cy="128" fill="var(--amarillo)" r="104" />
+      </g>
+      <g className="sf-float sf-float-b">
+        <circle cx="236" cy="214" r="30" stroke="var(--naranja)" strokeWidth="3" />
+      </g>
+      <g className="sf-float sf-float-c">
+        <circle cx="196" cy="270" fill="var(--violeta)" r="8" />
+      </g>
+      <path
+        className="sf-dots"
+        d="M28 262 C 70 290, 150 296, 200 250 S 286 120, 276 40"
+        stroke="var(--violeta)"
+        strokeDasharray="0.1 11"
+        strokeLinecap="round"
+        strokeWidth="4"
+      />
     </svg>
   );
 }
 
-/** Mancha morada con trazo amarillo (esquina inferior derecha). */
+/** Constelación de esquina inferior derecha, en espejo: círculo grande, aro, punto y arco punteado. */
 export function DecorBlob({ className = "", tone = "violeta" }: { className?: string; tone?: "violeta" | "amarillo" }) {
-  const fill = tone === "violeta" ? "var(--violeta)" : "var(--amarillo)";
-  const stroke = tone === "violeta" ? "var(--amarillo)" : "var(--violeta)";
+  const big = tone === "violeta" ? "var(--violeta)" : "var(--amarillo)";
+  const ring = tone === "violeta" ? "var(--amarillo)" : "var(--violeta)";
   return (
-    <svg aria-hidden className={`sf-decor sf-decor-blob ${className}`} fill="none" viewBox="0 0 320 320">
+    <svg aria-hidden className={`sf-decor sf-decor-blob ${className}`} data-parallax="-0.12" fill="none" viewBox="0 0 320 320">
+      <g className="sf-float sf-float-b">
+        <circle cx="200" cy="200" fill={big} r="118" />
+      </g>
+      <g className="sf-float sf-float-a">
+        <circle cx="64" cy="96" r="26" stroke={ring} strokeWidth="3" />
+      </g>
+      <g className="sf-float sf-float-c">
+        <circle cx="118" cy="44" fill="var(--naranja)" r="9" />
+      </g>
       <path
-        d="M120 40 C 175 10, 250 30, 290 90 C 330 150, 320 260, 260 300 C 200 340, 80 330, 40 270 C 0 210, 20 150, 60 110 C 80 90, 95 55, 120 40 Z"
-        fill={fill}
+        className="sf-dots"
+        d="M14 220 C 40 150, 120 96, 220 70 S 300 60, 314 64"
+        stroke={ring}
+        strokeDasharray="0.1 11"
+        strokeLinecap="round"
+        strokeWidth="4"
       />
-      <path d="M10 200 C 60 120, 170 90, 310 130" stroke={stroke} strokeLinecap="round" strokeWidth="3" />
     </svg>
+  );
+}
+
+/** Tres puntos que respiran: separador pequeño entre bloques de texto. */
+export function Dots({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`sf-dots-trio ${className}`}>
+      <i />
+      <i />
+      <i />
+    </span>
   );
 }
 
@@ -127,4 +169,22 @@ export function splitHeadline(text: string): { lead: string; em: string } {
   const words = text.split(" ");
   const cut = Math.ceil(words.length / 2);
   return { lead: words.slice(0, cut).join(" "), em: words.slice(cut).join(" ") };
+}
+
+/**
+ * Titular de sección en dos tonos, como el de la portada: la primera parte en morado y el remate en naranja
+ * con el subrayado a mano, que se dibuja cuando la sección entra en pantalla.
+ * Corta por la primera oración; si no hay, por la primera coma; si tampoco, a la mitad.
+ */
+export function Headline({ text }: { text: string }) {
+  const comma = text.match(/^([^.!?]+?,)\s+(.+)$/u);
+  const { lead, em } = /[.!?]\s/u.test(text) || !comma ? splitHeadline(text) : { lead: comma[1], em: comma[2] };
+  return (
+    <>
+      <span className="sf-tone-violeta">{lead}</span>{" "}
+      <span className="sf-tone-naranja">
+        <MarkLast text={em} />
+      </span>
+    </>
+  );
 }

@@ -22,7 +22,7 @@ export function VideoGrid({ list, lang }: { list: FeaturedVideo[]; lang: Lang })
               <video autoPlay className="absolute inset-0 h-full w-full object-cover" controls playsInline poster={v.poster} src={v.src} />
             ) : (
               <button aria-label={`${t.play}: ${tx(v.title, lang)}`} className="group absolute inset-0" onClick={() => setPlaying(v.id)} type="button">
-                <Image alt="" className="object-cover" fill quality={70} sizes="(max-width: 768px) 50vw, 33vw" src={v.poster} />
+                <Image alt="" className="object-cover" fill quality={85} sizes="(max-width: 768px) 50vw, 33vw" src={v.poster} />
                 <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/10">
                   <span className="grid h-16 w-16 place-items-center rounded-full bg-[var(--amarillo)] text-[var(--violeta-hondo)] shadow-lg">
                     <svg aria-hidden fill="currentColor" height="26" viewBox="0 0 24 24" width="26">
