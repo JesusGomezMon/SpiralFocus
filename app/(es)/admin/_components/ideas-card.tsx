@@ -27,7 +27,7 @@ export async function IdeasCard({ leadId, projectId, back }: { leadId: string; p
 
   return (
     <Card title="Ideas y guiones" id="ideas">
-      <form action={addIdea} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-[auto_1fr]">
+      <form autoComplete="off" action={addIdea} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-[auto_1fr]">
         <FormMemory id={`idea-${projectId ?? leadId}`} />
         <input type="hidden" name="leadId" value={leadId} />
         <input type="hidden" name="back" value={back} />
@@ -68,7 +68,7 @@ export async function IdeasCard({ leadId, projectId, back }: { leadId: string; p
                 </span>
                 <span className="flex gap-2">
                   {(NEXT[i.status] ?? []).map((n) => (
-                    <form key={n.status} action={setIdeaStatus}>
+                    <form autoComplete="off" key={n.status} action={setIdeaStatus}>
                       <input type="hidden" name="id" value={i.id} />
                       <input type="hidden" name="status" value={n.status} />
                       <input type="hidden" name="back" value={back} />

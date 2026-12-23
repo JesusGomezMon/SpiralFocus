@@ -30,7 +30,7 @@ export default async function EditLeadPage({
       <h1 className="mb-4 text-4xl">Editar datos</h1>
       <Notice error={error} />
       <Card>
-        <form action={updateLead} className="grid gap-4 sm:grid-cols-2">
+        <form autoComplete="off" action={updateLead} className="grid gap-4 sm:grid-cols-2">
           <FormMemory id={`lead-editar-${lead.id}`} />
           <input type="hidden" name="leadId" value={lead.id} />
           <LeadFields pkgs={pkgs} lead={lead} />

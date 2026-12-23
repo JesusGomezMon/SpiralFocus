@@ -39,7 +39,7 @@ export function AgendaForm({ leads, today }: { leads: LeadOption[]; today: strin
     ) : null;
 
   return (
-    <form
+    <form autoComplete="off"
       action={action}
       className="grid gap-3"
       key={state.status === "ok" ? state.message : "seq" in state ? String(state.seq) : "form"}

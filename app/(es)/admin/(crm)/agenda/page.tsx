@@ -67,13 +67,13 @@ function Item({ item, past }: { item: AgendaItem; past: boolean }) {
           )}
           {item.kind === "cita" && item.status === "agendada" && (
             <>
-              <form action={setAppointmentStatus}>
+              <form autoComplete="off" action={setAppointmentStatus}>
                 <input name="id" type="hidden" value={item.id} />
                 <input name="status" type="hidden" value="realizada" />
                 <button className={ghostButtonClass}>Realizada</button>
               </form>
               {!past && (
-                <form action={setAppointmentStatus}>
+                <form autoComplete="off" action={setAppointmentStatus}>
                   <input name="id" type="hidden" value={item.id} />
                   <input name="status" type="hidden" value="cancelada" />
                   <button className={`${ghostButtonClass} text-red-700`}>Cancelar</button>

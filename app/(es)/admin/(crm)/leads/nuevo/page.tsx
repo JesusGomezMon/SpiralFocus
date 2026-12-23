@@ -16,7 +16,7 @@ export default async function NewLeadPage({ searchParams }: { searchParams: Prom
       <h1 className="mb-4 text-4xl">Nuevo lead</h1>
       <Notice error={error} />
       <Card>
-        <form action={createLead} className="grid gap-4 sm:grid-cols-2">
+        <form autoComplete="off" action={createLead} className="grid gap-4 sm:grid-cols-2">
           <FormMemory id="lead-nuevo" />
           <LeadFields pkgs={pkgs} />
           <div className="sm:col-span-2">

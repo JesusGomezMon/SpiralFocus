@@ -46,7 +46,7 @@ export default async function IntegrationsPage() {
                 {r.resolved ? (
                   <Badge>Resuelto</Badge>
                 ) : (
-                  <form action={resolveIntegrationError}>
+                  <form autoComplete="off" action={resolveIntegrationError}>
                     <input type="hidden" name="id" value={r.id} />
                     <button className={ghostButtonClass}>Marcar resuelto</button>
                   </form>

@@ -27,6 +27,7 @@ export function PhoneInput({
   return (
     <>
       <input
+        autoComplete="off"
         aria-describedby={show ? `${name}-error` : undefined}
         aria-invalid={show ? true : undefined}
         autoFocus={invalid}

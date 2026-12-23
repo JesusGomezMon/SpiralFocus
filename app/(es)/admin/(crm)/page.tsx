@@ -26,7 +26,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       <Notice error={error} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl">Panel</h1>
-        <form action={setDailyProspects} className="flex items-end gap-2">
+        <form autoComplete="off" action={setDailyProspects} className="flex items-end gap-2">
           <label className="text-sm">
             <span className="mb-1 block text-stone-600">Contactos personalizados hoy (meta 15)</span>
             <input name="prospectsContacted" type="number" min={0} max={500} defaultValue={m.prospectsToday} className={`${inputClass} w-28`} />
