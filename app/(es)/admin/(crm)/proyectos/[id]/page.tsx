@@ -14,6 +14,7 @@ import { projectFinancials } from "@/lib/crm/projects";
 import { requireUser } from "@/lib/crm/session";
 import { IdeasCard } from "../../../_components/ideas-card";
 import { Badge, Card, Field, Notice, Stat, buttonClass, ghostButtonClass, inputClass } from "../../../_components/ui";
+import { FormMemory } from "../../../_components/form-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -87,6 +88,7 @@ export default async function ProjectPage({
         <div className="space-y-6 lg:col-span-2">
           <Card title="Producción y entrega">
             <form key={p.updatedAt.getTime()} action={updateProject} className="grid gap-4 sm:grid-cols-3">
+              <FormMemory id={`proyecto-${p.id}`} />
               <input type="hidden" name="projectId" value={p.id} />
               <Field label="Fecha de sesión">
                 <input name="sessionDate" type="date" defaultValue={p.sessionDate ?? ""} className={inputClass} />
@@ -233,6 +235,7 @@ export default async function ProjectPage({
               <p className="mt-1 text-xs text-stone-500">El aviso interno llega 7 días antes. Nada se cobra solo.</p>
               {isAdmin && (
                 <form action={createRenewalQuote} className="mt-3">
+                  <FormMemory id={`renovacion-${p.id}`} />
                   <input type="hidden" name="projectId" value={p.id} />
                   <button className={ghostButtonClass}>Crear cotización de renovación</button>
                 </form>
@@ -262,6 +265,7 @@ export default async function ProjectPage({
                 </ul>
               )}
               <form action={addExpense} className="mt-3 grid gap-2">
+                <FormMemory id={`gasto-proyecto-${p.id}`} />
                 <input type="hidden" name="projectId" value={p.id} />
                 <input type="hidden" name="back" value="proyecto" />
                 <input type="hidden" name="date" value={todayCancun()} />

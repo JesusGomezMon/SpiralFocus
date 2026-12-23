@@ -36,6 +36,14 @@ export function toE164Intl(raw: string | null | undefined): string | null {
   return digits.length >= 8 && digits.length <= 15 ? `+${digits}` : null;
 }
 
+/** Qué tiene mal un teléfono de México, en palabras; null si está bien o vacío. */
+export function phoneProblem(raw: string | null | undefined): string | null {
+  if (!raw || !raw.trim()) return null;
+  if (toE164MX(raw)) return null;
+  const n = raw.replace(/\D/g, "").length;
+  return `El WhatsApp debe tener 10 dígitos (escribiste ${n})`;
+}
+
 export function toE164MX(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const digits = raw.replace(/\D/g, "");

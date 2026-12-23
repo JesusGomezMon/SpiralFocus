@@ -19,7 +19,7 @@ import {
 } from "@/lib/db/schema";
 import { addDays, todayCancun } from "./dates";
 import { newLeadId, nextSequentialId } from "./ids";
-import { quoteTotals, toE164MX } from "./money";
+import { phoneProblem, quoteTotals, toE164MX } from "./money";
 import { calendarConfigured } from "./calendar";
 import { canMarkWon } from "./finance";
 import { ensureProjectForLead, syncProjectCalendar, verifiedPaidFor } from "./projects";
@@ -60,14 +60,18 @@ function fields(formData: FormData) {
   return Object.fromEntries(Array.from(formData.entries()).map(([k, v]) => [k, typeof v === "string" ? v : ""]));
 }
 
-function fail(path: string, message: string): never {
-  redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`);
+/** Regresa al formulario con el error; `campo` marca la casilla que hay que corregir (FormMemory conserva lo demás). */
+function fail(path: string, message: string, campo?: string): never {
+  const q = `error=${encodeURIComponent(message)}${campo ? `&campo=${encodeURIComponent(campo)}` : ""}`;
+  redirect(`${path}${path.includes("?") ? "&" : "?"}${q}`);
 }
 
 function firstIssue(err: z.ZodError) {
   const i = err.issues[0];
   return i ? `${i.path.join(".") || "dato"}: ${i.message}` : "Datos inválidos";
 }
+
+const issueField = (err: z.ZodError) => (err.issues[0]?.path[0] !== undefined ? String(err.issues[0].path[0]) : undefined);
 
 async function depositPct(): Promise<number> {
   const [row] = await db.select().from(settings).where(eq(settings.key, "deposit_pct"));
@@ -124,12 +128,12 @@ const leadSchema = z.object({
 export async function createLead(formData: FormData) {
   const { email: actor } = await requireUser();
   const parsed = leadSchema.safeParse(fields(formData));
-  if (!parsed.success) fail("/admin/leads/nuevo", firstIssue(parsed.error));
+  if (!parsed.success) fail("/admin/leads/nuevo", firstIssue(parsed.error), issueField(parsed.error));
   const d = parsed.data;
 
   const phoneE164 = d.phone ? toE164MX(d.phone) : null;
-  if (d.phone && !phoneE164) fail("/admin/leads/nuevo", "Teléfono inválido: usa 10 dígitos de México");
-  if (!phoneE164 && !d.email && !d.instagram) fail("/admin/leads/nuevo", "Agrega al menos teléfono, correo o Instagram");
+  if (d.phone && !phoneE164) fail("/admin/leads/nuevo", phoneProblem(d.phone) ?? "Teléfono inválido", "phone");
+  if (!phoneE164 && !d.email && !d.instagram) fail("/admin/leads/nuevo", "Agrega al menos teléfono, correo o Instagram", "phone");
 
   if (phoneE164) {
     const [existing] = await db.select({ id: leads.id }).from(leads).where(eq(leads.phoneE164, phoneE164));
@@ -190,18 +194,18 @@ export async function updateLead(formData: FormData) {
   const leadId = String(formData.get("leadId") ?? "");
   const back = `/admin/leads/${leadId}/editar`;
   const parsed = leadSchema.safeParse(fields(formData));
-  if (!parsed.success) fail(back, firstIssue(parsed.error));
+  if (!parsed.success) fail(back, firstIssue(parsed.error), issueField(parsed.error));
   const d = parsed.data;
 
   const [lead] = await db.select().from(leads).where(eq(leads.id, leadId));
   if (!lead) fail("/admin/leads", "Lead no encontrado");
 
   const phoneE164 = d.phone ? toE164MX(d.phone) : null;
-  if (d.phone && !phoneE164) fail(back, "Teléfono inválido: usa 10 dígitos de México");
-  if (!phoneE164 && !d.email && !d.instagram) fail(back, "Agrega al menos teléfono, correo o Instagram");
+  if (d.phone && !phoneE164) fail(back, phoneProblem(d.phone) ?? "Teléfono inválido", "phone");
+  if (!phoneE164 && !d.email && !d.instagram) fail(back, "Agrega al menos teléfono, correo o Instagram", "phone");
   if (phoneE164) {
     const [dup] = await db.select({ id: leads.id }).from(leads).where(and(eq(leads.phoneE164, phoneE164), ne(leads.id, leadId)));
-    if (dup) fail(back, `Ese teléfono ya pertenece al lead ${dup.id}`);
+    if (dup) fail(back, `Ese teléfono ya pertenece al lead ${dup.id}`, "phone");
   }
 
   const next = {
@@ -273,7 +277,7 @@ export async function changeLeadStatus(formData: FormData) {
       .where(and(eq(payments.leadId, leadId), eq(payments.type, "anticipo"), eq(payments.verified, true)));
     if (!paid) fail(back, "Para reservar se necesita un anticipo verificado");
   }
-  if (status === "perdido" && !lostReason) fail(back, "Indica el motivo de pérdida");
+  if (status === "perdido" && !lostReason) fail(back, "Indica el motivo de pérdida", "lostReason");
   // Ganado = entregado y saldo completo verificado en al menos un proyecto del lead.
   if (status === "ganado") {
     const leadProjects = await db.select().from(projects).where(eq(projects.leadId, leadId));
@@ -437,9 +441,9 @@ export async function addPayment(formData: FormData) {
   const [q] = await db.select().from(quotes).where(eq(quotes.id, d.quoteId));
   if (!q) fail("/admin/leads", "Cotización no encontrada");
   const back = `/admin/leads/${q.leadId}`;
-  if (!d.amount) fail(back, "Indica el monto");
+  if (!d.amount) fail(back, "Indica el monto", "amount");
   if (d.reference && /\d{12,}/.test(d.reference.replace(/\s/g, ""))) {
-    fail(back, "No guardes números completos de tarjeta o cuenta; usa los últimos 4 dígitos");
+    fail(back, "No guardes números completos de tarjeta o cuenta; usa los últimos 4 dígitos", "reference");
   }
 
   const id = await nextSequentialId(payments, payments.id, "P");
@@ -487,7 +491,7 @@ export async function addExpense(formData: FormData) {
   if (!parsed.success) fail("/admin/gastos", firstIssue(parsed.error));
   const d = parsed.data;
   const back = d.back === "proyecto" && d.projectId ? `/admin/proyectos/${d.projectId}` : "/admin/gastos";
-  if (!d.amount) fail(back, "Indica el monto");
+  if (!d.amount) fail(back, "Indica el monto", "amount");
   if (d.projectId) {
     const [p] = await db.select({ id: projects.id }).from(projects).where(eq(projects.id, d.projectId));
     if (!p) fail(back, "Proyecto no encontrado");

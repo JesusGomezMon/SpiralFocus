@@ -4,6 +4,7 @@ import { IDEA_KINDS } from "@/lib/db/schema";
 import { formatDateTime } from "@/lib/crm/dates";
 import { addIdea, setIdeaStatus } from "@/lib/crm/project-actions";
 import { Badge, Card, Field, buttonClass, ghostButtonClass, inputClass } from "./ui";
+import { FormMemory } from "./form-memory";
 
 const KIND_LABEL: Record<(typeof IDEA_KINDS)[number], string> = { reel: "Propuesta de reel", tomas: "Lista de tomas", texto: "Texto / copy" };
 const STATUS_TONE: Record<string, string> = {
@@ -27,6 +28,7 @@ export async function IdeasCard({ leadId, projectId, back }: { leadId: string; p
   return (
     <Card title="Ideas y guiones" id="ideas">
       <form action={addIdea} className="grid gap-3 rounded-md bg-stone-50 p-3 sm:grid-cols-[auto_1fr]">
+        <FormMemory id={`idea-${projectId ?? leadId}`} />
         <input type="hidden" name="leadId" value={leadId} />
         <input type="hidden" name="back" value={back} />
         {projectId && <input type="hidden" name="projectId" value={projectId} />}

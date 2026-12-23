@@ -7,6 +7,7 @@ import { formatDate, todayCancun } from "@/lib/crm/dates";
 import { formatMXN } from "@/lib/crm/money";
 import { requireAdmin } from "@/lib/crm/session";
 import { Card, Field, Notice, buttonClass, inputClass } from "../../_components/ui";
+import { FormMemory } from "../../_components/form-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Pro
       <Notice error={error} />
       <Card title="Registrar gasto">
         <form action={addExpense} className="grid gap-3 sm:grid-cols-3">
+          <FormMemory id="gasto" />
           <Field label="Fecha">
             <input name="date" type="date" defaultValue={todayCancun()} className={inputClass} />
           </Field>

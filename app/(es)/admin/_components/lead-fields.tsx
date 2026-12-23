@@ -2,6 +2,7 @@ import { CONSENT_STATUSES, LEAD_SOURCES, SECTORS } from "@/lib/db/schema";
 import type { schema } from "@/lib/db";
 import { todayCancun } from "@/lib/crm/dates";
 import { SECTOR_LABEL, SOURCE_LABEL } from "@/lib/crm/labels";
+import { PhoneInput } from "./phone-input";
 import { Field, inputClass } from "./ui";
 
 type Lead = typeof schema.leads.$inferSelect;
@@ -18,7 +19,7 @@ export function LeadFields({ pkgs, lead }: { pkgs: Pkg[]; lead?: Lead }) {
         <input name="businessName" defaultValue={lead?.businessName ?? ""} className={inputClass} />
       </Field>
       <Field label="WhatsApp / teléfono" hint="10 dígitos; se guarda como +52">
-        <input name="phone" type="tel" inputMode="tel" defaultValue={lead?.phoneE164 ?? ""} className={inputClass} />
+        <PhoneInput defaultValue={lead?.phoneE164 ?? ""} className={inputClass} placeholder="998 123 4567" />
       </Field>
       <Field label="Instagram">
         <input name="instagram" placeholder="@negocio" defaultValue={lead?.instagram ?? ""} className={inputClass} />

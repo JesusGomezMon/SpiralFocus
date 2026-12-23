@@ -32,8 +32,9 @@ function fields(formData: FormData) {
   return Object.fromEntries(Array.from(formData.entries()).map(([k, v]) => [k, typeof v === "string" ? v : ""]));
 }
 
-function fail(path: string, message: string): never {
-  redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(message)}`);
+function fail(path: string, message: string, campo?: string): never {
+  const q = `error=${encodeURIComponent(message)}${campo ? `&campo=${encodeURIComponent(campo)}` : ""}`;
+  redirect(`${path}${path.includes("?") ? "&" : "?"}${q}`);
 }
 
 function done(path: string, aviso?: string): never {
@@ -113,7 +114,7 @@ export async function updateProject(formData: FormData) {
   const id = String(formData.get("projectId") ?? "");
   const back = `/admin/proyectos/${id}`;
   const parsed = projectSchema.safeParse(fields(formData));
-  if (!parsed.success) fail(back, parsed.error.issues[0]?.message ?? "Datos inválidos");
+  if (!parsed.success) fail(back, parsed.error.issues[0]?.message ?? "Datos inválidos", parsed.error.issues[0]?.path[0] !== undefined ? String(parsed.error.issues[0].path[0]) : undefined);
   const d = parsed.data;
   const p = await getProject(id);
   if (d.status === "entregado" && p.status !== "entregado") fail(back, "Usa el botón «Marcar entregado» para cerrar la entrega");

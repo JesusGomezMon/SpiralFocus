@@ -4,6 +4,7 @@ import { createLead } from "@/lib/crm/actions";
 import { requireUser } from "@/lib/crm/session";
 import { LeadFields } from "../../../_components/lead-fields";
 import { Card, Notice, buttonClass } from "../../../_components/ui";
+import { FormMemory } from "../../../_components/form-memory";
 
 export default async function NewLeadPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireUser();
@@ -16,6 +17,7 @@ export default async function NewLeadPage({ searchParams }: { searchParams: Prom
       <Notice error={error} />
       <Card>
         <form action={createLead} className="grid gap-4 sm:grid-cols-2">
+          <FormMemory id="lead-nuevo" />
           <LeadFields pkgs={pkgs} />
           <div className="sm:col-span-2">
             <button className={`${buttonClass} w-full sm:w-auto`}>Guardar lead</button>

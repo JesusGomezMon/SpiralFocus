@@ -6,6 +6,7 @@ import { updateLead } from "@/lib/crm/actions";
 import { requireUser } from "@/lib/crm/session";
 import { LeadFields } from "../../../../_components/lead-fields";
 import { Card, Notice, buttonClass, ghostButtonClass } from "../../../../_components/ui";
+import { FormMemory } from "../../../../_components/form-memory";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ export default async function EditLeadPage({
       <Notice error={error} />
       <Card>
         <form action={updateLead} className="grid gap-4 sm:grid-cols-2">
+          <FormMemory id={`lead-editar-${lead.id}`} />
           <input type="hidden" name="leadId" value={lead.id} />
           <LeadFields pkgs={pkgs} lead={lead} />
           <div className="flex gap-2 sm:col-span-2">
